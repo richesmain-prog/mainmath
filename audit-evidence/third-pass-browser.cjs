@@ -21,6 +21,7 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
     const response = await page.goto(url, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     if (live) assert.equal(crypto.createHash('sha256').update(await response.body()).digest('hex'), evidence.sourceSha256);
+    assert.equal(await page.locator('#profitLandDetails, #solveProfitLand, #solveProfitLandS, #solveIrrS, #targetInline, #budgetProfitLandDetails, #budgetProfitLand, #budgetProfitLandS, #budgetTarget').count(), 0, 'profit and annual-return ceiling controls are removed');
     const tab = async id => page.locator(`#segTab [data-tab="${id}"]`).click();
     const field = async (id, value) => { await page.locator('#' + id).fill(String(value)); await page.locator('#' + id).blur(); };
     const value = async id => num(await page.locator('#' + id).inputValue());
@@ -37,7 +38,6 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
     near(await textNumber('kProfit'), 115000, 'Spec sale less all costs');
     near(await textNumber('kCash'), 355000, 'Spec cash before sale');
     near(await textNumber('solveLand'), 500000 * 0.2, '20% of sale lot cap');
-    near(await textNumber('solveProfitLand'), (500000 * 0.8 - expectedBuild - 13000 - 30000) / 1.02, 'Separate 20% profit-margin land ceiling');
     evidence.checks.push({ workflow: 'Spec acquisition → cost → profit → cash → max offer', profit: 115000, cash: 355000 });
 
     await tab('contract');
@@ -89,6 +89,6 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
     evidence.checks.push({ workflow: 'Four-tool deal → Save → Reset → Load → Export → Reset → Import → Reload', filename: download.suggestedFilename() });
     for (const width of [375, 768, 1440]) { await page.setViewportSize({ width, height: 900 }); for (const id of ['spec', 'contract', 'lender', 'loi']) { await tab(id); await page.locator('details:visible').evaluateAll(ds => ds.forEach(d => d.open = true)); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false); } }
     assert.deepEqual(evidence.errors, []); assert.deepEqual(evidence.posts, []); evidence.passed = true;
-  } finally { await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'third-pass-live.json' : 'third-pass-browser.json'), JSON.stringify(evidence, null, 2)); }
+  } finally { await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'profit-ceiling-removed-workflows-live.json' : 'profit-ceiling-removed-workflows-local.json'), JSON.stringify(evidence, null, 2)); }
   console.log(JSON.stringify(evidence, null, 2));
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -147,15 +147,16 @@ test('selected percentage survives reload, save, export and import; reset and le
   }
 });
 
-test('copied summaries separate the selected offer, 20% maximum and profit-based ceiling', async t => {
+test('copied summaries keep the selected offer and 20% guideline without removed profit or return ceilings', async t => {
   for (const mode of ['full', 'budget']) {
     const b = boot(t, { mode }), sliderId = mode === 'budget' ? 'budgetLandSlider' : 'landBudgetSlider';
-    const profitLandId = mode === 'budget' ? 'budgetProfitLand' : 'solveProfitLand';
+    for (const id of ['profitLandDetails', 'budgetProfitLandDetails', 'solveProfitLand', 'budgetProfitLand',
+      'solveIrrS', 'targetInline', 'budgetTarget', 'targetIrrPct']) assert.equal(b.get(id), null, id + ' is removed');
     b.input(sliderId, 50); b.click('btnCopy'); await pause(0);
     const text = b.copied.at(-1);
-    for (const value of ['50%', '$378,750', '20%', '$151,500', b.get(profitLandId).textContent])
+    for (const value of ['50%', '$378,750', '20%', '$151,500'])
       assert.ok(text.includes(value), mode + ': includes ' + value);
-    assert.match(text, /Separate profit-based ceiling/i);
+    assert.doesNotMatch(text, /ceiling/i);
     assert.equal(b.get('purchasePrice').value, '100,000');
   }
 });

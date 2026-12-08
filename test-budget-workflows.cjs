@@ -77,10 +77,10 @@ test('complete project budget gives the user $244925 profit without duplicating 
   assert.ok(Math.abs(b.money('budgetMargin') - 32.3333333333) < 0.1);
   assert.equal(b.money('budgetLand'), 151500); // Finished sale 757,500 × 20%.
   for (const amount of ['$113,625', '$151,500']) assert.ok(b.get('budgetLandS').textContent.includes(amount));
-  assert.equal(b.money('budgetProfitLand'), 269175); // Separate target: 100,000 + 757,500 × .84 − 467,125.
   assert.equal(b.value('purchasePrice'), 100000, 'a price below the 15% range remains valid');
   assert.doesNotMatch(b.get('budgetLandS').textContent, /must pay at least|too low|raise (?:your )?offer/i);
-  assert.equal(b.get('budgetProfitLand').closest('details').open, false, 'profit solver is optional');
+  for (const id of ['profitLandDetails', 'budgetProfitLandDetails', 'solveProfitLand', 'budgetProfitLand',
+    'solveIrrS', 'targetInline', 'budgetTarget', 'targetIrrPct']) assert.equal(b.get(id), null, id + ' is removed');
   const equation = b.get('budgetEquation').textContent;
   for (const amount of ['$757,500', '$467,125', '$45,450', '$244,925']) assert.ok(equation.includes(amount), amount);
   assert.match(b.get('heroProfit').textContent, /\$244,925/);
@@ -109,16 +109,13 @@ test('budget scope exposes selling separately and hides detailed costs already i
 });
 
 test('changing margin target or included land allocation does not rewrite current budget profit', t => {
-  const b = boot(t); b.mode('budget');
-  b.input('budgetTarget', 20);
+  const b = boot(t); b.input('targetMarginPct', 20); b.mode('budget');
   assert.equal(b.money('budgetProfit'), 244925);
   assert.equal(b.money('budgetLand'), 151500, 'profit target does not alter the 20% land cap');
-  assert.equal(b.money('budgetProfitLand'), 193425); // 100,000 + 757,500 × .74 − 467,125.
   b.input('purchasePrice', 125000);
   assert.equal(b.money('budgetProfit'), 244925, 'included land is not added on top of whole-project cost');
   assert.equal(b.money('budgetTotal'), 512575);
   assert.equal(b.money('budgetLand'), 151500);
-  assert.equal(b.money('budgetProfitLand'), 218425, 'only remaining nonland allocation changes');
   b.input('allInCostPerSqft', 195);
   assert.equal(b.money('budgetProfit'), 219675, 'changing complete budget changes profit exactly once');
   assert.equal(b.money('budgetLand'), 151500, 'project cost does not alter a sale-value ratio');
@@ -155,7 +152,7 @@ test('switching modes preserves independent detailed costs and complete budget, 
 });
 
 test('budget mode and its cost survive automatic reload, saved deals and exported/imported files', async t => {
-  const b = boot(t); b.mode('budget'); b.input('allInCostPerSqft', 190); b.input('budgetTarget', 15);
+  const b = boot(t); b.input('targetMarginPct', 15); b.mode('budget'); b.input('allInCostPerSqft', 190);
   const expectedProfit = 232300; // 757,500 × .94 − 2,525 × 190.
   assert.equal(b.money('budgetProfit'), expectedProfit);
   const reload = boot(t, { local:b.storage() });
@@ -168,10 +165,12 @@ test('budget mode and its cost survive automatic reload, saved deals and exporte
   assert.equal(saved.mode, 'budget');
   assert.equal(saved.inputs.allInCostPerSqft, 190);
   assert.equal(saved.inputs.buildCostPerSqft, 185);
+  assert.equal(saved.inputs.targetMarginPct, 15);
   const exported = await b.exported();
   assert.equal(exported.mode, 'budget');
   assert.equal(exported.inputs.allInCostPerSqft, 190);
   assert.equal(exported.inputs.buildCostPerSqft, 185);
+  assert.equal(exported.inputs.targetMarginPct, 15);
   assert.match(b.downloads.at(-1), /\.json$/);
   b.mode('full'); b.input('buildCostPerSqft', 400);
   b.click('btnSaved'); b.get('savedList').querySelector('[data-load]').click();
@@ -183,7 +182,8 @@ test('budget mode and its cost survive automatic reload, saved deals and exporte
   assert.equal(b.money('budgetProfit'), expectedProfit);
   assert.equal(b.value('allInCostPerSqft'), 190);
   assert.equal(b.value('buildCostPerSqft'), 185);
-  assert.equal(b.value('budgetTarget'), 15);
+  assert.equal(JSON.parse(b.w.localStorage.getItem('dmp_last_v1')).targetMarginPct, 15);
+  b.mode('full'); assert.equal(b.value('targetMarginPct'), 15);
 });
 
 test('loading a saved deal from GC or lender returns to Spec and clears stale budget guards', t => {
@@ -207,7 +207,8 @@ test('copied complete-budget summary reconciles profit and does not invent cash 
   const b = boot(t); b.mode('budget'); b.click('btnCopy'); await pause(0);
   const text = b.copied.at(-1);
   for (const amount of ['$757,500', '$467,125', '$45,450', '$244,925']) assert.ok(text.includes(amount), amount);
-  for (const amount of ['$113,625', '$151,500', '$269,175']) assert.ok(text.includes(amount), 'separate land guidance ' + amount);
+  for (const amount of ['$113,625', '$151,500']) assert.ok(text.includes(amount), 'land guidance ' + amount);
+  assert.doesNotMatch(text, /ceiling|\$269,175/i);
   assert.match(text, /20%/);
   assert.match(text, /budget/i);
   assert.doesNotMatch(text, /\$192,278|-9%|Cash \$\d|Return -?\d.*annualized/);
