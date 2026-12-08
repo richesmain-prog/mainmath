@@ -5,7 +5,7 @@
 <meta name="description" content="Deal math for builders, by Rich Main. Check a lot, price your builder, size your loan and write your offer letter. Four tools, one deal." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MainMath — deal math for builders, by Rich Main" />
-<meta property="og:description" content="Type four numbers. Get the profit, the cash you need, and the max lot price that still hits your margin." />
+<meta property="og:description" content="Type four numbers. Get the profit, the cash you need, and a lot budget of 15–20% of the finished sale price." />
 <meta property="og:url" content="https://math.therichmain.com/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#0A0A0B" />
@@ -383,7 +383,7 @@
     <span class="eyebrow">Free tool · no account · by Rich Main</span>
     <h1>Know if a lot is worth building on <em>before you spend a dollar.</em></h1>
     <p>Type four numbers. You get the profit, the cash you need, and — the part most calculators skip —
-    the <b>most you can pay for the dirt</b> and still hit your margin.
+    a <b>lot budget of 15–20% of the finished sale price</b>, with a separate profit-target check.
     Then price your builder, check your loan, and write your offer. Four tools, one deal.</p>
     <div class="cta">
       <button class="btn gold" id="heroOpen" style="padding:11px 16px;font-size:14px">Open the calculator</button>
@@ -411,7 +411,7 @@
         <div><b>Contingency (in an offer)</b> — a condition. If it does not come true, you can walk away.</div>
         <div><b>Cost before selling</b> — every cost to buy the lot and build the house, before selling costs.</div>
         <div><b>Cash you need</b> — the most money out of your own pocket at any one time.</div>
-        <div><b>Max lot price</b> — the highest you can pay for the lot and still hit your profit target.</div>
+        <div><b>Max lot price</b> — 20% of the finished home's sale price. The target lot range is 15–20%; check project costs and profit separately.</div>
         <div><b>GC</b> — general contractor. The builder who runs the job.</div>
         <div><b>Cost-plus</b> — you pay what the job costs, plus the builder’s fee.</div>
         <div><b>GMP</b> — guaranteed maximum price. Cost plus fee, with a top price the builder cannot go over.</div>
@@ -442,7 +442,7 @@
   <div class="flowh">How this step works</div>
   <div class="flow">
     <div><b><i>1</i>Type four numbers</b>Lot price, home size, build cost and sale price.</div>
-    <div><b><i>2</i>Read the gold box</b>It is the most you should pay for the lot.</div>
+    <div><b><i>2</i>Read the gold box</b>Budget 15–20% of the finished sale price for the lot.</div>
     <div><b><i>3</i>Tune it</b>Open Full Underwrite to change the loan, fees and partner.</div>
     <div><b><i>4</i>Save it</b>Name the deal and save it on this device.</div>
   </div>
@@ -656,10 +656,16 @@
       <p class="hint" id="breakEvenSummary"></p>
 
       <div class="solver">
-        <div class="k">🎯 The most you should pay for the lot</div>
+        <div class="k">🎯 Max lot price · 20% of finished sale</div>
         <div class="v" id="solveLand">—</div>
         <div class="s" id="solveLandS">—</div>
-        <p class="hint">Target = profit as a percentage of the sale price. This changes the recommended offer, not your entered lot price or current profit.</p>
+        <p class="hint">Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. Review project costs and profit before making an offer.</p>
+        <details id="profitLandDetails" style="margin-top:12px">
+        <summary>Check the separate profit-based ceiling ▾</summary>
+        <div class="k" style="margin-top:10px">Profit-based lot ceiling</div>
+        <div class="v" id="solveProfitLand">—</div>
+        <div class="s" id="solveProfitLandS">—</div>
+        <p class="hint">To also meet your profit target, use the lower of this ceiling and the 20% land cap. Changing the profit target leaves the land cap and your entered lot price unchanged.</p>
         <div class="trow">
           <span class="lab">Profit target</span>
           <button class="chip" data-t="15">15%</button>
@@ -669,6 +675,7 @@
           <div class="inp has-suf"><input type="text" inputmode="decimal" autocomplete="off" id="targetInline" aria-label="Profit target percent" /><span class="suf">%</span></div>
         </div>
         <details style="margin-top:12px"><summary>Separate annual cash-return target ▾</summary><div class="s" id="solveIrrS"></div></details>
+        </details>
       </div>
 
       <div class="blk b-house" style="margin-top:16px">
@@ -713,10 +720,16 @@
       </div>
       <div id="budgetEquation"></div>
       <div class="solver">
-        <div class="k">Lot offer for your target margin</div><div class="v" id="budgetLand">—</div>
+        <div class="k">Max lot price · 20% of finished sale</div><div class="v" id="budgetLand">—</div>
         <div class="s" id="budgetLandS"></div>
+        <p class="hint">Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. Review project costs and profit before making an offer.</p>
+        <details id="budgetProfitLandDetails" style="margin-top:12px">
+        <summary>Check the separate profit-based ceiling ▾</summary>
+        <div class="k" style="margin-top:10px">Profit-based lot ceiling</div><div class="v" id="budgetProfitLand">—</div>
+        <div class="s" id="budgetProfitLandS"></div>
         <div class="field" style="margin-top:12px"><label for="budgetTarget">Target profit margin <span class="tag">% of sale</span></label><div class="inp has-suf"><input type="text" inputmode="decimal" autocomplete="off" id="budgetTarget" /><span class="suf">%</span></div></div>
-        <p class="hint">Changing the target calculates an offer; it does not change your current budget or profit.</p>
+        <p class="hint">To also meet your profit target, use the lower of this ceiling and the 20% land cap. Changing the profit target leaves your current budget and profit unchanged.</p>
+        </details>
       </div>
       <p class="note">Cash needed and annualized return require your cash contributions and timing. An all-in budget cannot determine those, or separate the GC's work from financing costs. Use Full Underwrite with a cost breakdown for those calculations.</p>
     </div>
@@ -1509,6 +1522,13 @@
 
   /* ---------- solvers: null = no price reaches that target ---------- */
   var MAX_LAND = 1e9;   // same ceiling normalize() applies to purchasePrice
+  /* Land allocation guide uses gross sale value, independently of project costs or profit targets. */
+  function landPriceGuide(raw) {
+    var i = normalize(raw), saleValue = i.buildableSqft * i.salePerSqft;
+    return { saleValue: saleValue, low: saleValue * 0.15, high: saleValue * 0.20,
+             askingPct: saleValue > 0 ? i.purchasePrice / saleValue * 100 : null };
+  }
+
   /* A supplied all-in budget already includes land, construction, carry and financing.
      Only selling costs are added. A land-price scenario holds every other budget cost fixed. */
   function allInBudget(raw) {
@@ -1796,7 +1816,7 @@
              extraDays: extra, atRiskBefore: costs, atRiskAfter: costs + earnest };
   }
 
-  var API = { DEFAULTS: DEFAULTS, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
+  var API = { DEFAULTS: DEFAULTS, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, landPriceGuide: landPriceGuide, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
               monthlyIrr: monthlyIrr, annualize: annualize, npv: npv,
               maxLandForMargin: maxLandForMargin, maxLandForIrr: maxLandForIrr,
               sensitivity: sensitivity, verdictFor: verdictFor, scoreDeal: scoreDeal };
@@ -2034,8 +2054,25 @@
            '</span><span class="v '+(cls||'')+'">'+value+'</span></div>';
   }
 
+  function landGuideSummary(input){
+    var g = E.landPriceGuide(input);
+    return g.saleValue > 0 ? 'Land budget (15–20% of sale): ' + fmtM(g.low) + '–' + fmtM(g.high) + '; 20% maximum ' + fmtM(g.high)
+      : 'Land budget: enter a sale price to calculate the 15–20% range.';
+  }
+
+  function renderLandGuide(input, id){
+    var g = E.landPriceGuide(input);
+    $(id).textContent = g.saleValue > 0 ? fmtM(g.high) : '—';
+    $(id + 'S').textContent = g.saleValue > 0
+      ? 'Finished sale: ' + prettyNum(input.buildableSqft) + ' sf × ' + money2.format(input.salePerSqft) + '/sf = ' + fmtM(g.saleValue)
+        + '. Lot range: ' + fmtM(g.low) + ' (15%) to ' + fmtM(g.high) + ' (20%). Your entered lot is ' + pct(g.askingPct, 2)
+        + ' of sale, ' + (input.purchasePrice <= g.high ? 'within' : 'above') + ' the 20% cap.'
+      : 'Enter a sale price per sqft to calculate the finished sale value and 15–20% lot range.';
+  }
+
   function renderBudget(input){
     var b = E.allInBudget(input);
+    renderLandGuide(input, 'budgetLand');
     $('budgetProfit').textContent = fmtM(b.profit);
     $('budgetProfit').className = 'v ' + (b.profit >= 0 ? 'pos' : 'neg');
     $('budgetMargin').textContent = pct(b.margin, 2);
@@ -2048,8 +2085,8 @@
       + row('Net project profit', fmtM(b.profit), b.profit >= 0 ? 'pos' : 'neg');
     $('budgetWarning').textContent = b.invalidBudget ? 'Your all-in project budget is less than the land amount you say it includes. Check the budget scope before using these results.' : '';
     $('budgetWarning').style.display = b.invalidBudget ? 'block' : 'none';
-    $('budgetLand').textContent = b.maxLandForMargin === null ? (b.invalidBudget ? 'Check budget scope' : 'No price works') : fmtM(b.maxLandForMargin);
-    $('budgetLandS').textContent = b.maxLandForMargin === null
+    $('budgetProfitLand').textContent = b.maxLandForMargin === null ? (b.invalidBudget ? 'Check budget scope' : 'No price works') : fmtM(b.maxLandForMargin);
+    $('budgetProfitLandS').textContent = b.maxLandForMargin === null
       ? (b.invalidBudget ? 'The total budget must include at least the land price.' : b.revenue <= 0 ? 'Enter a sale price.' : 'No nonnegative lot price reaches this target with the other budget costs unchanged.')
       : 'At ' + tpct(input.targetMarginPct) + ' margin, up to ' + fmtM(b.maxLandForMargin) + ' for the land, holding the other ' + fmtM(b.otherBudget) + ' of budget costs fixed. Financing and other allowances must be rechecked if the land price changes.';
     if (document.activeElement !== $('budgetTarget')) $('budgetTarget').value = prettyNum(input.targetMarginPct);
@@ -2093,6 +2130,7 @@
     }
     var r = E.run(calcInput);
     var L = r.lines;
+    renderLandGuide(calcInput, 'solveLand');
 
     // best possible margin with free dirt — drives the solver and the verdict
     var zeroLand = E.run(Object.assign({}, calcInput, { purchasePrice: 0 }));
@@ -2173,16 +2211,16 @@
     // max land solver
     var delta = unreachable ? 0 : calcInput.purchasePrice - maxLand;
     if (unreachable) {
-      $('solveLand').textContent = 'No price works';
-      $('solveLandS').innerHTML = ceiling === null
+      $('solveProfitLand').textContent = 'No price works';
+      $('solveProfitLandS').innerHTML = ceiling === null
         ? 'Add a sale price before the solver can answer.'
         : 'A ' + pct(calcInput.targetMarginPct, 0) + ' target is not reachable on this deal. ' +
           'Even with a <b>free lot</b> it only reaches ' + pct(ceiling) + '. ' +
           'Drop the target to ' + pct(Math.floor(ceiling), 0) + ' or lower, or change the build cost or sale price.';
     } else {
-      $('solveLand').textContent = fmtM(maxLand);
+      $('solveProfitLand').textContent = fmtM(maxLand);
       var atTarget = E.run(Object.assign({}, calcInput, { purchasePrice: maxLand }));
-      $('solveLandS').innerHTML = (delta > 0
+      $('solveProfitLandS').innerHTML = (delta > 0
         ? 'Asking price is ' + fmtM(delta) + ' <b>above</b> the price that still hits ' + tpct(calcInput.targetMarginPct) + '. You need the dirt at ' + fmtM(maxLand) + ' or less.'
         : 'You have ' + fmtM(-delta) + ' of room at ' + tpct(calcInput.targetMarginPct) + ' target. Offer below ' + fmtM(maxLand) + ' to meet the target under these assumptions.')
         + '<br>Pay ' + fmtM(maxLand) + ' and the deal makes <b>' + fmtM(atTarget.profit) + '</b> (' + pct(atTarget.margin, 1) + ' margin)'
@@ -2190,12 +2228,12 @@
     }
 
     // second ceiling: the same deal measured on annual return instead of margin
-    if (!unreachable && maxLand >= E.MAX_LAND) $('solveLandS').innerHTML += '<br><b>Above the $1B cap</b> — any land price up to $1B still clears this target.';
+    if (!unreachable && maxLand >= E.MAX_LAND) $('solveProfitLandS').innerHTML += '<br><b>Above the $1B cap</b> — any land price up to $1B still clears this target.';
     var mli = E.maxLandForIrr(calcInput, calcInput.targetIrrPct);
     $('solveIrrS').innerHTML = (mli !== null
       ? 'At a ' + pct(calcInput.targetIrrPct, 0) + ' annual return the ceiling is <b>' + fmtM(mli) + '</b>' + (mli >= E.MAX_LAND ? ' — still clearing at the $1B cap.' : '.')
       : 'A ' + pct(calcInput.targetIrrPct, 0) + ' annual return is not reachable on this deal at any land price.')
-      + '<br>Annual cash return (IRR) is different from profit margin. To meet both targets, use the lower eligible lot ceiling.';
+      + '<br>Annual cash return (IRR) is different from profit margin. To satisfy all three checks, use the lowest eligible ceiling among the 20% land cap, profit target and annual-return target.';
 
     // keep the inline profit-target control in sync
     var ti = $('targetInline');
@@ -2324,7 +2362,7 @@
     lenderFee: 'Flat lender charges in dollars, such as underwriting, document prep and draw inspections.',
     myProfitShare: 'The % of the profit you keep. This model assigns losses using the same percentage, which can require additional cash at sale. The rest goes to your partner.',
     myCashShare: 'The % of the cash going into the deal that you put up yourself.',
-    targetMarginPct: 'Your minimum net profit as a % of the sale price. It sets the deal verdict and the max lot price.',
+    targetMarginPct: 'Your minimum net profit as a % of the sale price. It sets the deal verdict and the separate profit-based lot ceiling. The main lot-price cap stays at 20% of the finished sale value.',
     targetIrrPct: 'Your minimum annual return (IRR) on the cash you put in. It sets the max lot price at that return.',
     cHard: 'What the job costs the GC to build, before the GC’s fee: labor, materials and subs. It starts from Spec Build: build cost per sqft × heated sqft, plus demolition for a tear-down. If your Spec Build number is a GC bid with the fee already inside, type the cost without the fee here.',
     cPermits: 'Permits and fees the GC pays and bills to you through the contract. They are added to the cost of the work. Enter 0 if you pay them directly.',
@@ -2599,6 +2637,8 @@
         'Selling costs ' + fmtM(b.sellingCosts) + ' · Total cost including selling ' + fmtM(b.totalCost),
         'Net project profit ' + fmtM(b.profit) + ' (' + pct(b.margin, 2) + ' margin)',
         'Break-even sale ' + money2.format(b.breakEvenSalePerSqft) + '/sf',
+        landGuideSummary(d.input),
+        'Separate profit-based ceiling at ' + tpct(d.input.targetMarginPct) + ' margin: ' + (b.maxLandForMargin === null ? 'unavailable' : fmtM(b.maxLandForMargin)) + '; holds other budget costs fixed. Use the lower of this ceiling and the 20% land cap.',
         b.invalidBudget ? 'Check scope: budget is less than the included land amount.' : 'Budget scope: all project costs except selling.',
         'Cash needed and annualized return require a cost breakdown and funding schedule.'
       ].join('\n');
@@ -2611,13 +2651,14 @@
       'Sale ' + fmtM(r.lines.arv) + ' (' + fmtM(r.salePerSqft) + '/sf \u00d7 ' + Math.round(r.inputs.buildableSqft) + ' sf)',
       'Land ' + fmtM(r.inputs.purchasePrice) + ' \u00b7 Build ' + fmtM(r.lines.buildTotal) + ' \u00b7 Cost before selling ' + fmtM(r.allInCost),
       'Selling costs ' + fmtM(r.lines.sellCosts) + ' \u00b7 Total cost including selling ' + fmtM(r.totalCost),
+      landGuideSummary(d.input),
       (p ? 'My profit ' : 'Net profit ') + fmtM(profit) + ' (' + pct(p ? (r.myCash > 0 ? r.myProfit / r.myCash * 100 : null) : r.margin) + (p ? ' on my cash' : ' margin') + ')',
       'Cash ' + fmtM(cash) + ' \u00b7 Return ' + (ret === null ? '\u2014'
         : Math.abs(ret) > 999 ? (ret > 0 ? '>999%' : '<-99%') : pct(ret, 0)) + ' annualized',
       (d.maxLand === null
-        ? 'At a ' + tpct(r.inputs.targetMarginPct) + ' target: no land price works'
-        : 'At ' + fmtM(d.maxLand) + ' land (' + tpct(r.inputs.targetMarginPct) + ') you make ' +
-          fmtM(E.run(Object.assign({}, r.inputs, { purchasePrice: d.maxLand })).profit)),
+        ? 'Separate profit-based ceiling at ' + tpct(r.inputs.targetMarginPct) + ' margin: no land price works'
+        : 'Separate profit-based ceiling: ' + fmtM(d.maxLand) + ' land (' + tpct(r.inputs.targetMarginPct) + ' margin) makes ' +
+          fmtM(E.run(Object.assign({}, r.inputs, { purchasePrice: d.maxLand })).profit) + '. Use the lower of this ceiling and the 20% land cap.'),
       'Score ' + r.score.points + '/100 (' + r.score.grade + ') \u00b7 ' + r.months + ' months'
     ].join('\n');
   }
@@ -3121,7 +3162,7 @@
     h += '<div class="kpis" style="margin-top:12px">' +
       '<div class="kpi kc gold" style="--b:242,182,50"><div class="k">Deposit</div><div class="v">' + fmtM(R.earnest) + '</div><div class="s">' + (R.earnestPct === null ? '—' : pct(R.earnestPct) + ' of the price') + ' · refundable in due diligence</div></div>' +
       '<div class="kpi kc" style="--b:125,211,252"><div class="k">Land vs. finished value</div><div class="v">' + (lp === null ? '—' : pct(lp)) + '</div><div class="s">' +
-        (lp === null ? 'add a sale price on the Spec Build tab' : lp <= 12 ? 'at or under the 12% rule of thumb' : lp <= 20 ? 'inside the older 15–20% range, above the 12% rule' : 'above the 12–20% rules of thumb') + '</div></div>' +
+        (lp === null ? 'add a sale price on the Spec Build tab' : lp < 15 ? 'below the 15% target; within the 20% land cap' : lp <= 20 ? 'within the 15–20% target range and 20% land cap' : 'above the 20% land cap') + '</div></div>' +
       '<div class="kpi kc" style="--b:52,211,153"><div class="k">At risk before the deposit goes hard</div><div class="v">' + fmtM(R.atRiskBefore) + '</div><div class="s">survey, tests and other checks</div></div>' +
       '<div class="kpi kc" style="--b:251,146,180"><div class="k">At risk after</div><div class="v">' + fmtM(R.atRiskAfter) + '</div><div class="s">checks + your deposit</div></div></div>';
 

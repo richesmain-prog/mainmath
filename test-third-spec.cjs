@@ -112,6 +112,63 @@ test('cost KPI includes the $30000 selling cost and copied summary reconciles bo
   } finally { p.dom.window.close(); }
 });
 
+test('primary land cap uses 20% of sale value while the optional profit solver stays independent', () => {
+  // Hard 467,125 + 13,000 carry + 102,000 land/closing + 45,450 selling = 627,575 total.
+  const p = page({ ...hand, buildableSqft:2525, buildCostPerSqft:185, salePerSqft:300, targetMarginPct:10 });
+  const change = (id, value) => {
+    p.get(id).value = String(value);
+    p.get(id).dispatchEvent(new p.window.Event('input', { bubbles:true }));
+    p.get(id).dispatchEvent(new p.window.Event('blur'));
+  };
+  try {
+    assert.equal(p.get('kProfit').textContent, '$129,925');
+    assert.equal(p.get('solveLand').textContent, '$151,500');
+    for (const amount of ['$113,625', '$151,500']) assert.ok(p.get('solveLandS').textContent.includes(amount));
+    assert.equal(p.get('purchasePrice').value, '100,000', 'actual lot below 15% is not raised to the range');
+    assert.doesNotMatch(p.get('solveLandS').textContent, /must pay at least|too low|raise (?:your )?offer/i);
+    assert.equal(p.get('solveProfitLand').textContent, '$153,113'); // (757,500 × .84 − 480,125) / 1.02.
+    assert.equal(p.get('solveProfitLand').closest('details').open, false);
+    p.get('btnCopy').click();
+    for (const amount of ['$113,625', '$151,500', '$153,113']) assert.ok(p.window.copiedText.includes(amount));
+    assert.match(p.window.copiedText, /20%/);
+    change('targetInline', 20);
+    assert.equal(p.get('solveProfitLand').textContent, '$78,848'); // (757,500 × .74 − 480,125) / 1.02.
+    assert.equal(p.get('solveLand').textContent, '$151,500');
+    assert.equal(p.get('kProfit').textContent, '$129,925');
+    change('buildCostPerSqft', 250); change('monthlyCarry', 2000);
+    p.get('swLoan').click(); change('ratePct', 15); change('pointsPct', 5);
+    assert.notEqual(p.get('kProfit').textContent, '$129,925');
+    assert.equal(p.get('solveLand').textContent, '$151,500', 'cost and financing changes cannot alter 20% of the same sale');
+    assert.deepEqual(p.errors, []);
+  } finally { p.dom.window.close(); }
+});
+
+test('Quick and Full land ranges follow square feet times sale price and never offer zero for missing revenue', () => {
+  for (const mode of ['quick', 'full']) {
+    const p = page({ ...hand, buildableSqft:2525, salePerSqft:300 }, mode);
+    const change = (id, value) => {
+      p.get(id).value = String(value);
+      p.get(id).dispatchEvent(new p.window.Event('input', { bubbles:true }));
+      p.get(id).dispatchEvent(new p.window.Event('blur'));
+    };
+    try {
+      assert.equal(p.get('solveLand').textContent, '$151,500');
+      change('salePerSqft', 400);
+      assert.equal(p.get('solveLand').textContent, '$202,000');
+      for (const amount of ['$151,500', '$202,000']) assert.ok(p.get('solveLandS').textContent.includes(amount));
+      change('buildableSqft', 2000);
+      assert.equal(p.get('solveLand').textContent, '$160,000');
+      for (const amount of ['$120,000', '$160,000']) assert.ok(p.get('solveLandS').textContent.includes(amount));
+      change('salePerSqft', 0);
+      assert.doesNotMatch(p.get('solveLand').textContent, /\$0/);
+      assert.match(p.get('solveLand').textContent + ' ' + p.get('solveLandS').textContent, /sale|value/i);
+      assert.doesNotMatch(p.get('solveLandS').textContent, /offer.*\$0|pay.*\$0/i);
+      assert.equal(p.get('purchasePrice').value, '100,000');
+      assert.deepEqual(p.errors, []);
+    } finally { p.dom.window.close(); }
+  }
+});
+
 test('all 39 displayed cash rows match hand-derived all-cash, draw and full-loan schedules', () => {
   const dollars = text => text === '—' ? 0 : Number(text.replace(/[^0-9.]/g, '')) * (/[−-]/.test(text) ? -1 : 1);
   for (const method of ['cash', 'draw', 'flat']) {

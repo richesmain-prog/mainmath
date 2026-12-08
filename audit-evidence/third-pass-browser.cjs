@@ -36,7 +36,8 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
     near(await textNumber('kAllIn'), 100000 + expectedBuild + 2000 + 13000 + 30000, 'Spec total cost including selling');
     near(await textNumber('kProfit'), 115000, 'Spec sale less all costs');
     near(await textNumber('kCash'), 355000, 'Spec cash before sale');
-    near(await textNumber('solveLand'), (500000 * 0.8 - expectedBuild - 13000 - 30000) / 1.02, '20% margin land ceiling');
+    near(await textNumber('solveLand'), 500000 * 0.2, '20% of sale lot cap');
+    near(await textNumber('solveProfitLand'), (500000 * 0.8 - expectedBuild - 13000 - 30000) / 1.02, 'Separate 20% profit-margin land ceiling');
     evidence.checks.push({ workflow: 'Spec acquisition → cost → profit → cash → max offer', profit: 115000, cash: 355000 });
 
     await tab('contract');
