@@ -12,6 +12,8 @@ function boot(t, { local = {}, clipboard = true, delayedRead = false } = {}) {
   const vc = new VirtualConsole(); vc.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, { url:'https://math.therichmain.com/', runScripts:'dangerously', pretendToBeVisual:true,
     virtualConsole:vc, beforeParse(w) {
+      // These existing suites exercise the itemized model; fresh combined behavior has separate coverage.
+      w.localStorage.setItem('dmp_last_v1', '{}');
       for (const [key, value] of Object.entries(local)) w.localStorage.setItem(key, value);
       w.fetch = () => { throw new Error('External requests forbidden'); };
       w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -170,7 +172,7 @@ test('selected template survives save, load, reload and JSON round-trip while re
   assert.equal(reloaded.get('cAgreementType').value, 'db'); assert.equal(reloaded.text(), original);
   b.click('btnExport'); const exported = JSON.parse(await b.readBlob(b.blobs[0]));
   assert.equal(exported.tools.contract.agreementType, 'db');
-  b.click('btnReset'); assert.equal(b.get('cAgreementType').value, 'costplus');
+  b.click('btnReset'); b.doc.querySelector('#segCostModel [data-cost-model=detailed]').click(); assert.equal(b.get('cAgreementType').value, 'costplus');
   b.click('btnSaved'); b.get('savedList').querySelector('[data-load]').click();
   assert.equal(b.get('cAgreementType').value, 'db'); assert.equal(b.text(), original);
   b.choose('gmp'); await b.importDeal(exported);

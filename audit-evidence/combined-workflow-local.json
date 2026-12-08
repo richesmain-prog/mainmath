@@ -1,0 +1,47 @@
+{
+  "time": "2026-12-08T23:08:55.692Z",
+  "live": false,
+  "sourceSha256": "960969514ee8446dd528eae56493fae2672e97679c145f6099bccf379393329e",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "Quick fixture80336 profit/136823 cash; total/sqft conversions preserve current454500/757500; total amounts remain fixed when area changes; partner20% and land slider0–50 reconcile",
+    "Full fixture56416 profit/160743 cash; financing cash reconciles97232 equity+points and63511 interest; holding override survives primary edits; Full no-loan/LTC/selling survive Quick roundtrip",
+    "Save/load/reset/export/import/reload preserve combined scope, total units and56416 profit; copied summary includes total cash",
+    "Aggregate GC/lender require cost breakdown; LOI links100000 land; removed profit ceilings remain absent; detailed old fixture−8040/192278 and all-in244925 stay distinct"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "mode": "quick",
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "mode": "full",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "mode": "quick",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "mode": "full",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "quick",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "full",
+      "overflow": false
+    }
+  ],
+  "passed": true,
+  "visualBaseline": "Screenshots generated for manual review; no automated image baseline comparison."
+}

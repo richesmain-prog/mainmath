@@ -5,9 +5,11 @@ Spec-build deal calculator by Rich Main. Free, no account. Calculations and save
 Open `index.html`, or visit the live page.
 
 **What it does:** enter a lot price, home size, build cost per square foot, and sale price per square foot.
-It returns projected profit before income taxes, estimated peak cash, annualized cash return, and a lot budget guideline of 15–20% of the finished sale value. Slide the percentage from 0–50% to compare lot budgets without changing your entered purchase price. Comparisons above 20% are clearly labeled as above the guideline. [Land guide formula and example](LAND-GUIDE.md).
+It returns projected profit before income taxes, project cash, returns, a reconciling cost breakdown, partner profit shares, and a lot budget guideline of 15–20% of the finished sale value. Slide the percentage from 0–50% to compare lot budgets without changing your entered purchase price. Comparisons above 20% are clearly labeled as above the guideline. [Land guide formula and example](LAND-GUIDE.md).
 
-Quick Look and Full Underwrite treat build $/sqft as construction-only. Choose **All-in Budget** when your $/sqft already includes land and all project expenses except selling. That mode adds only selling costs, preserves the separate detailed inputs, and requires a cost breakdown before GC or loan calculations. [Budget scope and verified example](ALL-IN-BUDGET.md).
+New deals start with **Combined construction**: hard and soft construction costs entered together, per square foot or as a total. Quick Look supplies visible sample assumptions; Full Underwrite exposes holding/closing, the project timeline, financing, selling and partner terms. The cash estimate includes financing paid during the project; simple annual return is distinct from cash-flow IRR. [Formulas, reference comparison and verified example](COMBINED-WORKFLOW.md).
+
+**Itemized construction** preserves the original construction-only engine and its separate soft costs, contingency and permits, monthly cash-flow schedule and estimated peak cash. Older saved deals keep that interpretation. Choose **All-in Budget** when your $/sqft already includes land and all project expenses except selling. That mode adds only selling costs and preserves the separate detailed inputs. Aggregate construction/project budgets require a cost breakdown before the separate GC and lender comparison tools can calculate reliably. [All-in budget scope](ALL-IN-BUDGET.md).
 
 Every figure is an estimate you control. Not lending, tax, legal, or investment advice.
 

@@ -16,6 +16,8 @@ function page(storage) {
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, { url: 'https://math.therichmain.com', runScripts: 'dangerously',
     pretendToBeVisual: true, virtualConsole, beforeParse(w) {
+      // These existing suites exercise the itemized model; fresh combined behavior has separate coverage.
+      w.localStorage.setItem('dmp_last_v1', '{}');
       w.fetch = () => { throw new Error('No network allowed during math audit'); };
       w.HTMLCanvasElement.prototype.getContext = () => null;
       w.HTMLElement.prototype.scrollIntoView = () => {};

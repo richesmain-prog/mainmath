@@ -12,6 +12,8 @@ function boot(t, { delayedRead = false } = {}) {
   const virtualConsole = new VirtualConsole(); virtualConsole.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, { url:'https://math.therichmain.com/', runScripts:'dangerously', pretendToBeVisual:true,
     virtualConsole, beforeParse(w) {
+      // These existing suites exercise the itemized model; fresh combined behavior has separate coverage.
+      w.localStorage.setItem('dmp_last_v1', '{}');
       w.fetch = () => { throw new Error('External requests forbidden'); };
       w.HTMLElement.prototype.scrollIntoView = () => {};
       w.HTMLCanvasElement.prototype.getContext = () => null;
@@ -132,7 +134,7 @@ test('an older asynchronous import cannot overwrite a newer selected file', t =>
 
 test('Reset supersedes a still-reading import rather than losing the new draft', t => {
   const b = boot(t, { delayedRead:true }), older = { name:'Older', inputs:{ purchasePrice:100000 } };
-  b.selectImport(older); b.click('btnReset'); b.input('purchasePrice', 200000); b.finishRead(0, older);
+  b.selectImport(older); b.click('btnReset'); b.w.document.querySelector('#segCostModel [data-cost-model=detailed]').click(); b.input('purchasePrice', 200000); b.finishRead(0, older);
   assert.equal(b.get('dealName').value, ''); assert.equal(b.get('purchasePrice').value, '200,000');
 });
 
