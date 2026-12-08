@@ -33,7 +33,7 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
     for (const [id, amount] of Object.entries(spec)) await field(id, amount);
     await page.locator('#swLoan').click(); // cash acquisition fixture
     const expectedBuild = 200000 + 20000 + 11000 + 9000;
-    near(await textNumber('kAllIn'), 100000 + expectedBuild + 2000 + 13000, 'Spec cost before selling');
+    near(await textNumber('kAllIn'), 100000 + expectedBuild + 2000 + 13000 + 30000, 'Spec total cost including selling');
     near(await textNumber('kProfit'), 115000, 'Spec sale less all costs');
     near(await textNumber('kCash'), 355000, 'Spec cash before sale');
     near(await textNumber('solveLand'), (500000 * 0.8 - expectedBuild - 13000 - 30000) / 1.02, '20% margin land ceiling');

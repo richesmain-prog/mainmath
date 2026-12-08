@@ -1,0 +1,34 @@
+{
+  "time": "2026-12-08T20:18:08.243Z",
+  "live": false,
+  "sourceSha256": "6248de17597418aa4cd5755710698d4d53405b8050616c3ea2f09ff8b17b0821",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "Whole-project budget includes land and finance once; expected $244925 profit, 32.33% margin, $512575 total, $196.81 break-even, $269175 target land",
+    "Target changes only offer; zero selling cost gives $290375 profit",
+    "Automatic reload and mode switches preserve independent detailed hard cost and complete project budget",
+    "Copy summary, actual JSON download/import, and saved-deal load preserve budget mode and independent costs",
+    "GC/lender guard prevents combined-budget pricing, focuses Full Underwrite; LOI retains $100000 land and $757500 finished value"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "pageOverflow": false,
+      "budgetCardWithinViewport": true
+    },
+    {
+      "width": 768,
+      "pageOverflow": false,
+      "budgetCardWithinViewport": true
+    },
+    {
+      "width": 1440,
+      "pageOverflow": false,
+      "budgetCardWithinViewport": true
+    }
+  ],
+  "originalDetailedProfit": -8040,
+  "passed": true,
+  "visualBaseline": "No prior All-in Budget screenshots; baseline comparison not applicable. Screenshots produced for manual inspection."
+}

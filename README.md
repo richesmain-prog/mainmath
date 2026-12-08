@@ -7,6 +7,8 @@ Open `index.html`, or visit the live page.
 **What it does:** enter a lot price, home size, build cost per square foot, and sale price per square foot.
 It returns the profit, the cash you need, your annual return, and the maximum lot price that still hits your margin target.
 
+Quick Look and Full Underwrite treat build $/sqft as construction-only. Choose **All-in Budget** when your $/sqft already includes land and all project expenses except selling. That mode adds only selling costs, preserves the separate detailed inputs, and requires a cost breakdown before GC or loan calculations. [Budget scope and verified example](ALL-IN-BUDGET.md).
+
 Every figure is an estimate you control. Not lending, tax, legal, or investment advice.
 
 Run regression checks with Node 22.22.2+, Node 24.15+, or Node 26+: `npm ci --ignore-scripts`, then `npm test`.
