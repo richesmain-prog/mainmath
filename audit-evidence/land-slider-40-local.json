@@ -1,0 +1,43 @@
+{
+  "time": "2026-12-08T20:49:21.847Z",
+  "live": false,
+  "sourceSha256": "bd789122f41fedd35c45dd211bd56a49ffe8c5e691ac521c54da8e4f1f768ff3",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "Native keyboard Home/End/arrows select 0%, 15% ($113625), 17.5% ($132563), 20% ($151500), 30% ($227250) and 40% ($303000); default remains20, endpoints clamp; actual land and profit do not change",
+    "Native mouse drag updates the displayed dollar amount during input, before mouseup",
+    "Quick Look, Full Underwrite and All-in Budget share30%; above20 warning remains visible; neither cost model changes profit",
+    "Above20 selection30% survives automatic reload, real JSON download/import and saved-deal load; copy includes selection and fixed20% guideline"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "overflow": false,
+      "sliderWithinViewport": true
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "sliderWithinViewport": true
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "sliderWithinViewport": true
+    }
+  ],
+  "mouseDragPercent": 22,
+  "mouseInputToAnimationFrameMs": [
+    16.7,
+    3.6,
+    3.4,
+    3.6,
+    3.3,
+    3.5,
+    3.3,
+    3.6
+  ],
+  "passed": true,
+  "visualBaseline": "New slider screenshots produced for manual inspection; no automated visual baseline comparison."
+}
