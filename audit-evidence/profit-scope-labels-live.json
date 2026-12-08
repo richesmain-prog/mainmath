@@ -1,0 +1,89 @@
+{
+  "time": "2026-12-08T22:49:45.139Z",
+  "live": true,
+  "sourceSha256": "d6852c74659206c2ad72dd6728db446d9254a72c8d96ce8a401e56738ce5c7ec",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "User example: detailed -8040 profit /192278 peak cash; all-in244925 profit /512575 total; before-income-tax wording and copied summaries; slider0–50 leaves actual profit unchanged; removed ceilings absent",
+    "Lender180278 financing cash +12000 excluded carry reconciles to192278 Spec cash; adjacent exclusions and cost-basis help are visible",
+    "Tutorial fixture163893 projected profit before income taxes; lender155355 cash/414752 loan; reserve126894 cash/444976 loan; screenshots include money breakdown and adjacent lender exclusions"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "view": "quick",
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "view": "budget",
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "view": "lender",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "quick",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "budget",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "lender",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "quick",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "budget",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "lender",
+      "overflow": false
+    }
+  ],
+  "tutorial": [
+    {
+      "filename": "t1-money-b.png",
+      "profit": 163893,
+      "width": 1074,
+      "height": 918,
+      "sha256": "244506a800c7a3787c44c8fd4995e291419abfb66b4b30ec3c68415122f08eb5",
+      "publishedMatchesLocal": true
+    },
+    {
+      "filename": "t3-grand.png",
+      "cash": 155355,
+      "loan": 414752,
+      "width": 1074,
+      "height": 276,
+      "sha256": "87c36d199b24e404df722f04763b5e6ad92bb48555cf2f412ae73597e2167df7",
+      "publishedMatchesLocal": true
+    },
+    {
+      "filename": "t3-grand-res.png",
+      "cash": 126894,
+      "loan": 444976,
+      "width": 1074,
+      "height": 274,
+      "sha256": "33fe8e6f68685154ab38c84c40aeaf019c9c890b9f4b73b825275d5fa48ff66b",
+      "publishedMatchesLocal": true
+    }
+  ],
+  "passed": true,
+  "visualBaseline": "Screenshots generated for manual review; no automated visual baseline diff."
+}

@@ -15,3 +15,9 @@ The result-scope correction changes labels, help, summaries and tutorial materia
 A focused case reconciles financing cash $180,278.46905 plus $12,000 carry with Spec peak cash $192,278.46905. Doubling carry changes Spec cash without changing the separate financing estimate. Other assertions cover pretax profit labels, partner results, copied summaries, lender cost basis and exclusions. The complete suite passes 132 test groups and 60 numeric-field workflow checks.
 
 Native-browser and deployment evidence is recorded separately for this release. Private project-source research is not part of this public repository.
+
+## Published verification — December 8, 2026
+
+[PR 13](https://github.com/richesmain-prog/mainmath/pull/13) merged as `57e9731577b13d01f68e890eb41eddfa734ab3fd`. [Regression tests](https://github.com/richesmain-prog/mainmath/actions/runs/48180417429) and [GitHub Pages deployment](https://github.com/richesmain-prog/mainmath/actions/runs/48180415790) passed.
+
+The live `https://math.therichmain.com/` HTML matches the tested SHA-256 `d6852c74659206c2ad72dd6728db446d9254a72c8d96ce8a401e56738ce5c7ec`. [Native live evidence](audit-evidence/profit-scope-labels-live.json) confirms the detailed and aggregate budget examples, copied profit labels, lender-cash reconciliation and adjacent exclusions, unchanged 0–50% slider, and removed ceiling panels. Quick, Budget and Lender views fit 375/768/1440 widths with no page errors; mobile views were visually inspected. All three refreshed tutorial images match the published files. This verifies implementation and presentation, not a particular project's bids or sale value.
