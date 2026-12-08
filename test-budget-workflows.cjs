@@ -72,6 +72,9 @@ test('complete project budget gives the user $244925 profit without duplicating 
   assert.equal(b.value('allInCostPerSqft'), 185);
   assert.equal(b.value('buildCostPerSqft'), 185, 'detailed hard cost remains a separate input');
   assert.equal(b.money('budgetProfit'), 244925); // 2,525 × (300 × .94 − 185).
+  assert.equal(b.get('budgetProfit').previousElementSibling.textContent, 'Projected profit');
+  assert.match(b.get('budgetProfit').nextElementSibling.textContent, /before income taxes; after entered budget and selling costs/);
+  assert.match(b.get('budgetEquation').textContent, /Projected profit before income taxes/);
   assert.equal(b.money('budgetTotal'), 512575); // 467,125 budget + 45,450 selling.
   assert.equal(b.money('budgetBreakEven'), 196.81); // 185 / .94, displayed to cents.
   assert.ok(Math.abs(b.money('budgetMargin') - 32.3333333333) < 0.1);
@@ -213,6 +216,8 @@ test('copied complete-budget summary reconciles profit and does not invent cash 
   assert.match(text, /budget/i);
   assert.doesNotMatch(text, /\$192,278|-9%|Cash \$\d|Return -?\d.*annualized/);
   assert.match(text, /Cash needed and annualized return require.*funding schedule/i);
+  assert.match(text, /Projected profit before income taxes \$244,925/);
+  assert.match(text, /Profit scope: after your entered project budget and selling costs; before income taxes/);
 });
 
 test('GC and lender results are guarded until a detailed breakdown is entered', t => {

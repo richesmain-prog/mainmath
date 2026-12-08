@@ -650,7 +650,7 @@
       <div class="warn" id="warnBox"></div>
 
       <div class="kpis">
-        <div class="kpi kc gold" style="--b:242,182,50"><div class="k">Profit</div><div class="v" id="kProfit">—</div><div class="s" id="kProfitS">after every cost</div></div>
+        <div class="kpi kc gold" style="--b:242,182,50"><div class="k">Projected profit</div><div class="v" id="kProfit">—</div><div class="s" id="kProfitS">before income taxes; after entered costs</div></div>
         <div class="kpi kc" style="--b:125,211,252"><div class="k">Cash you need</div><div class="v" id="kCash">—</div><div class="s">the most out of your pocket at one time</div></div>
         <div class="kpi kc" style="--b:52,211,153"><div class="k">Annualized cash return (IRR)</div><div class="v" id="kIrr">—</div><div class="s" id="kIrrS">on your cash</div></div>
         <div class="kpi kc" style="--b:196,181,253"><div class="k">Total cost including selling</div><div class="v" id="kAllIn">—</div><div class="s" id="kAllInS">—</div></div>
@@ -677,7 +677,7 @@
       </div>
 
       <div class="split" id="partnerBox">
-        <div class="kpi"><div class="k">My profit</div><div class="v" id="kMyProfit">—</div><div class="s" id="kMyProfitS">—</div></div>
+        <div class="kpi"><div class="k">My projected profit</div><div class="v" id="kMyProfit">—</div><div class="s" id="kMyProfitS">—</div></div>
         <div class="kpi"><div class="k">My return on my cash</div><div class="v" id="kMyCoc">—</div><div class="s" id="kMyCocS">—</div></div>
       </div>
 
@@ -705,7 +705,7 @@
       <p class="hint" id="budgetScope">Includes land, construction, design, permits, contingency, financing and carrying costs. Only selling costs are added. Confirm your budget covers all of these.</p>
       <div class="warn" id="budgetWarning"></div>
       <div class="kpis">
-        <div class="kpi"><div class="k">Net project profit</div><div class="v" id="budgetProfit">—</div><div class="s">after your budget and selling costs</div></div>
+        <div class="kpi"><div class="k">Projected profit</div><div class="v" id="budgetProfit">—</div><div class="s">before income taxes; after entered budget and selling costs</div></div>
         <div class="kpi"><div class="k">Profit margin</div><div class="v" id="budgetMargin">—</div><div class="s">profit ÷ sale price</div></div>
         <div class="kpi"><div class="k">Total cost including selling</div><div class="v" id="budgetTotal">—</div><div class="s" id="budgetTotalS"></div></div>
         <div class="kpi"><div class="k">Break-even sale / sqft</div><div class="v" id="budgetBreakEven">—</div><div class="s">covers the budget and selling costs; zero profit</div></div>
@@ -2087,11 +2087,11 @@
     $('budgetEquation').innerHTML = row('Projected sale', fmtM(b.revenue), '', money2.format(input.salePerSqft) + '/sf × ' + prettyNum(input.buildableSqft) + ' sf')
       + row('Your all-in project budget', '−' + fmtM(b.preSaleBudget), '', money2.format(b.budgetPerSqft) + '/sf; land and financing already included')
       + row('Selling costs', '−' + fmtM(b.sellingCosts), '', tpct(input.sellingCostPct) + ' of sale')
-      + row('Net project profit', fmtM(b.profit), b.profit >= 0 ? 'pos' : 'neg');
+      + row('Projected profit before income taxes', fmtM(b.profit), b.profit >= 0 ? 'pos' : 'neg');
     $('budgetWarning').textContent = b.invalidBudget ? 'Your all-in project budget is less than the land amount you say it includes. Check the budget scope before using these results.' : '';
     $('budgetWarning').style.display = b.invalidBudget ? 'block' : 'none';
     $('heroMargin').innerHTML = pct(b.margin) + ' <small>of the sale price is profit</small>';
-    $('heroProfit').textContent = fmtM(b.profit) + ' project profit using your all-in budget';
+    $('heroProfit').textContent = fmtM(b.profit) + ' projected profit before income taxes using your all-in budget';
     $('heroPill').className = 'pill ' + (b.profit > 0 && !b.invalidBudget ? 'p-thin' : 'p-dead');
     $('heroPill').textContent = b.invalidBudget ? 'Check budget scope' : b.revenue <= 0 ? 'Enter a sale price' : 'All-in budget estimate — verify the included costs';
     $('heroScore').textContent = '—';
@@ -2135,7 +2135,7 @@
 
     // hero
     $('heroMargin').innerHTML = pct(r.margin) + ' <small>of the sale price is profit</small>';
-    if ($('heroProfit')) { $('heroProfit').textContent = fmtM(r.profit) + ' profit at your ' + fmtM(calcInput.purchasePrice) + ' lot price'; }
+    if ($('heroProfit')) { $('heroProfit').textContent = fmtM(r.profit) + ' projected profit before income taxes at your ' + fmtM(calcInput.purchasePrice) + ' lot price'; }
     var pill = $('heroPill');
     pill.className = 'pill p-' + r.verdict.key;
     pill.textContent = r.verdict.label + ' — ' + r.verdict.note;
@@ -2146,20 +2146,20 @@
     $('kProfit').textContent = fmtM(r.profit);
     $('kProfit').className = 'v ' + (r.profit >= 0 ? 'pos' : 'neg');
     $('kProfit').closest('.kpi').className = 'kpi kc ' + (r.profit >= 0 ? 'gold' : 'bad');
-    $('kProfitS').textContent = 'at your ' + fmtM(calcInput.purchasePrice) + ' lot price, after every cost';
+    $('kProfitS').textContent = 'before income taxes; after entered costs at your ' + fmtM(calcInput.purchasePrice) + ' lot price';
     var retPct = calcInput.hasPartner ? r.myIrr : r.irr;
     $('kCash').textContent = fmtM(calcInput.hasPartner ? r.myCash : r.peakEquity);
     $('kCash').closest('.kpi').querySelector('.k').textContent = calcInput.hasPartner ? 'Your cash in' : 'Cash you need';
-    $('kCash').nextElementSibling.textContent = calcInput.hasPartner ? 'your peak cash needed, including any exit shortfall' : 'the most out of your pocket at one time';
+    $('kCash').nextElementSibling.textContent = (calcInput.hasPartner ? 'your estimated peak cash, including any exit shortfall' : 'estimated peak out of pocket') + '; even monthly spending and loan draws';
     var irrSilly = retPct !== null && Math.abs(retPct) > 999;
     $('kIrr').textContent = retPct === null ? '—' : irrSilly ? (retPct > 0 ? '>999%' : '<-99%') : pct(retPct, 0);
     $('kIrrS').textContent = irrSilly
-      ? 'annualized over ' + r.months + ' mo — too short to read'
-      : 'Reflects when cash goes in and out. ' + (r.myCoc === null ? 'No cash-return ratio available.' : pct(r.myCoc,0)+' profit ÷ peak cash over '+r.months+' months.');
+      ? 'annualized over ' + r.months + ' mo — too short to read. Even monthly spending and loan draws.'
+      : 'Based on even monthly spending and loan draws. ' + (r.myCoc === null ? 'No cash-return ratio available.' : pct(r.myCoc,0)+' profit ÷ peak cash over '+r.months+' months.');
     $('kIrr').className = 'v ' + ((retPct||0) >= 25 ? 'pos' : (retPct||0) >= 12 ? '' : 'neg');
     $('kAllIn').textContent = fmtM(r.totalCost);
     $('kAllInS').textContent = money2.format(r.totalCost / calcInput.buildableSqft) + '/sf including selling · ' + fmtM(r.salePerSqft) + '/sf sale price';
-    $('profitEquation').textContent = fmtM(L.arv) + ' sale − ' + fmtM(r.allInCost) + ' project costs − ' + fmtM(L.sellCosts) + ' selling costs = ' + fmtM(r.profit) + ' profit.';
+    $('profitEquation').textContent = fmtM(L.arv) + ' sale − ' + fmtM(r.allInCost) + ' project costs − ' + fmtM(L.sellCosts) + ' selling costs = ' + fmtM(r.profit) + ' projected profit before income taxes.';
     $('breakEvenSummary').textContent = r.breakEvenSalePerSqft === null ? 'Break-even sale is above the supported price range.'
       : 'Break-even sale at your current lot price: about ' + fmtM(r.breakEvenSalePerSqft * calcInput.buildableSqft) + ' (' + money2.format(r.breakEvenSalePerSqft) + '/sf). This covers costs with zero profit.';
 
@@ -2206,8 +2206,8 @@
         r.inputs.interestMethod === 'flat' ? calcInput.ratePct+'% flat for '+(r.months/12).toFixed(1)+' yr' : 'on drawn balance at '+calcInput.ratePct+'%');
     }
     bd += row('Selling costs', '−'+fmtM(L.sellCosts), 'neg', calcInput.sellingCostPct+'% of sale');
-    bd += row('Net profit', fmtM(r.profit), r.profit >= 0 ? 'pos' : 'neg', '');
-    bd = bd.replace('class="row"><span class="l">Net profit', 'class="row total"><span class="l">Net profit');
+    bd += row('Projected profit before income taxes', fmtM(r.profit), r.profit >= 0 ? 'pos' : 'neg', '');
+    bd = bd.replace('class="row"><span class="l">Projected profit', 'class="row total"><span class="l">Projected profit');
     $('breakdown').innerHTML = bd;
     // one picture: each dollar of the sale price, by where it goes
     var segs = [['Land', calcInput.purchasePrice + L.buyClosing + L.demo, '#F2B632'], ['Build', L.buildTotal, '#7DD3FC'],
@@ -2222,10 +2222,10 @@
     $('partnerBox').style.display = calcInput.hasPartner ? 'grid' : 'none';
     if (calcInput.hasPartner){
       $('kMyProfit').textContent = fmtM(r.myProfit);
-      $('kMyProfitS').textContent = calcInput.myProfitShare + '% of ' + fmtM(r.profit);
+      $('kMyProfitS').textContent = calcInput.myProfitShare + '% of ' + fmtM(r.profit) + ', before income taxes';
       $('kMyCoc').textContent = pct(r.myCoc, 0);
       $('kMyCocS').textContent = 'on ' + fmtM(r.myCash) + ' of my cash · ' + (r.multiple === null ? '—' : r.multiple.toFixed(2) + 'x');
-      $('myProfitBoxTitle') && ($('myProfitBoxTitle').textContent = 'My profit');
+      $('myProfitBoxTitle') && ($('myProfitBoxTitle').textContent = 'My projected profit');
     }
 
     // sensitivity
@@ -2308,9 +2308,9 @@
     ratePct: 'Annual interest rate on the loan.',
     pointsPct: 'Upfront lender charge as a % of the loan amount. 2 points = 2% of the loan.',
     lenderFee: 'Flat lender charges in dollars, such as underwriting, document prep and draw inspections.',
-    myProfitShare: 'The % of the profit you keep. This model assigns losses using the same percentage, which can require additional cash at sale. The rest goes to your partner.',
+    myProfitShare: 'The % of projected profit before income taxes you keep. This model assigns losses using the same percentage, which can require additional cash at sale. The rest goes to your partner.',
     myCashShare: 'The % of the cash going into the deal that you put up yourself.',
-    targetMarginPct: 'Your minimum net profit as a % of the sale price. It sets the deal verdict and the colors in the cost-and-sale sensitivity table. It does not change your entered lot price or the land percentage slider.',
+    targetMarginPct: 'Your minimum projected profit before income taxes as a % of the sale price. It sets the deal verdict and the colors in the cost-and-sale sensitivity table. It does not change your entered lot price or the land percentage slider.',
     cHard: 'What the job costs the GC to build, before the GC’s fee: labor, materials and subs. It starts from Spec Build: build cost per sqft × heated sqft, plus demolition for a tear-down. If your Spec Build number is a GC bid with the fee already inside, type the cost without the fee here.',
     cPermits: 'Permits and fees the GC pays and bills to you through the contract. They are added to the cost of the work. Enter 0 if you pay them directly.',
     cContPct: 'A cushion for surprises, as a % of the cost of the work. The GC builds it into a GMP, lump sum or design-build price. Cost-plus has no cushion, because you pay the real cost.',
@@ -2321,14 +2321,14 @@
     cLumpPct: 'The GC’s markup on a fixed-price job, as a % of cost plus contingency. It is usually higher than a cost-plus fee, because the GC carries the overrun risk.',
     cDbPct: 'The GC’s markup when design and construction are one fixed price, as a % of design + cost + contingency.',
     lLot: function(){ return ls.own
-      ? 'What the lot is worth today. Lenders usually use the appraised value, or what you paid if you bought it recently. It counts as part of your project cost, and your equity in it counts as your money in the deal.'
+      ? 'What the lot is worth today. Lenders usually use the appraised value, or what you paid if you bought it recently. It counts as part of the lender cost basis, and your equity in it counts as your money in the deal.'
       : 'What you are paying for the lot. It starts from Spec Build.'; },
     lOwed: 'The payoff on any loan against the lot right now. The new lender pays this off at closing. Enter 0 if you own it free and clear.',
     lBuild: 'Everything it costs to build: hard costs, soft costs, contingency and permits. It starts from your Spec Build numbers.',
     lArv: 'ARV = after-repair value. For a new build it means what the finished house is worth. The lender’s appraiser sets this number, so use theirs once you have it.',
     lMonths: 'Months from the first draw to the finished house. Interest runs the whole time, on a balance that grows with every draw.',
     lSell: 'Months the finished house sits before it sells and the loan is paid off. You pay interest on the full loan the whole time.',
-    lLtc: 'LTC = loan to cost. The most the lender will lend, as a % of total project cost (lot + construction). Example: 85% of a $1,000,000 project is an $850,000 loan. Use the limit in your lender’s written quote.',
+    lLtc: 'LTC = loan to cost. The lender’s limit as a % of the lender cost basis: lot + construction + any financed interest reserve. This is not the full project cost. Example: 85% of a $1,000,000 basis allows up to $850,000 before the value and funding limits. Use the basis and limit in your lender’s written quote.',
     lLtv: 'The lender’s second test: the most they will lend as a % of the finished value. Your loan is the smaller of this and loan to cost. Use the limit in your lender’s written quote.',
     lLandAdv: 'The % of the lot the lender funds at closing. The rest of the lot comes out of your pocket. Many lenders fund less of the dirt than of the construction. On auto it matches your loan to cost.',
     lRate: 'The yearly interest rate from your lender’s quote. During the build this model charges interest only, with no principal repayment. The starting value is an illustrative assumption.',
@@ -2551,10 +2551,10 @@
         'Sale ' + fmtM(b.revenue),
         'All-in project budget ' + fmtM(b.preSaleBudget) + ' (' + money2.format(b.budgetPerSqft) + '/sf; includes land and financing)',
         'Selling costs ' + fmtM(b.sellingCosts) + ' · Total cost including selling ' + fmtM(b.totalCost),
-        'Net project profit ' + fmtM(b.profit) + ' (' + pct(b.margin, 2) + ' margin)',
+        'Projected profit before income taxes ' + fmtM(b.profit) + ' (' + pct(b.margin, 2) + ' margin)',
         'Break-even sale ' + money2.format(b.breakEvenSalePerSqft) + '/sf',
         landGuideSummary(d.input),
-        b.invalidBudget ? 'Check scope: budget is less than the included land amount.' : 'Budget scope: all project costs except selling.',
+        b.invalidBudget ? 'Check scope: budget is less than the included land amount.' : 'Profit scope: after your entered project budget and selling costs; before income taxes.',
         'Cash needed and annualized return require a cost breakdown and funding schedule.'
       ].join('\n');
     }
@@ -2567,9 +2567,10 @@
       'Land ' + fmtM(r.inputs.purchasePrice) + ' \u00b7 Build ' + fmtM(r.lines.buildTotal) + ' \u00b7 Cost before selling ' + fmtM(r.allInCost),
       'Selling costs ' + fmtM(r.lines.sellCosts) + ' \u00b7 Total cost including selling ' + fmtM(r.totalCost),
       landGuideSummary(d.input),
-      (p ? 'My profit ' : 'Net profit ') + fmtM(profit) + ' (' + pct(p ? (r.myCash > 0 ? r.myProfit / r.myCash * 100 : null) : r.margin) + (p ? ' on my cash' : ' margin') + ')',
+      (p ? 'My projected profit before income taxes ' : 'Projected profit before income taxes ') + fmtM(profit) + ' (' + pct(p ? (r.myCash > 0 ? r.myProfit / r.myCash * 100 : null) : r.margin) + (p ? ' on my cash' : ' margin') + ')',
       'Cash ' + fmtM(cash) + ' \u00b7 Return ' + (ret === null ? '\u2014'
-        : Math.abs(ret) > 999 ? (ret > 0 ? '>999%' : '<-99%') : pct(ret, 0)) + ' annualized',
+        : Math.abs(ret) > 999 ? (ret > 0 ? '>999%' : '<-99%') : pct(ret, 0)) + ' annualized; even monthly spending and loan draws',
+      'Profit scope: after entered costs; before income taxes.',
       'Score ' + r.score.points + '/100 (' + r.score.grade + ') \u00b7 ' + r.months + ' months'
     ].join('\n');
   }
@@ -2899,13 +2900,13 @@
 
     var p0 = function(n){ return pct(n, 0); };
     var total = function(h){ return h.replace('class="row"', 'class="row total"'); };
-    $('lHint').textContent = 'Total project cost ' + fmtM(R.cost) + ' = ' + fmtM(R.lot) + (ls.own ? ' lot value' : ' lot') + ' + ' +
+    $('lHint').textContent = 'Lender cost basis ' + fmtM(R.cost) + ' = ' + fmtM(R.lot) + (ls.own ? ' lot value' : ' lot') + ' + ' +
       fmtM(R.build) + ' construction' + (R.reserve > 0.5 ? ' + ' + fmtM(R.reserve) + ' interest reserve' : '') + '. Finished value ' + fmtM(R.arv) + '.';
 
-    var why = R.binding === 'ltc' ? 'Held back by loan to cost: ' + tpct(val('lLtc')) + ' of your ' + fmtM(R.cost) + ' cost.'
+    var why = R.binding === 'ltc' ? 'Held back by loan to cost: ' + tpct(val('lLtc')) + ' of your ' + fmtM(R.cost) + ' lender cost basis.'
       : R.binding === 'ltv' ? 'Held back by loan to ARV: ' + tpct(val('lLtv')) + ' of the ' + fmtM(R.arv) + ' finished value. The cost test alone would allow ' + fmtM(R.byLtc) + '.'
       : 'The loan is below the overall limit. Actual funding depends on the land advance, construction draws and any interest reserve. The two tests would allow up to ' + fmtM(R.cap) + '.';
-    // one picture: of every dollar this job takes, who pays it
+    // Funding shown for this loan scenario, excluding costs listed below the cash total.
     var uses = R.loan + R.cashTotal, bankShare = uses > 0 ? R.loan / uses * 100 : 0;
     var bar = uses > 0 ? '<div class="mbar" role="img" aria-label="The bank pays ' + p0(bankShare) + ', you pay ' + p0(100 - bankShare) + '">' +
       '<i class="bk" style="flex:' + R.loan + '"></i><i class="yu" style="flex:' + R.cashTotal + '"></i></div>' +
@@ -2962,8 +2963,9 @@
       h += blk('b-perm', '💰', 'At the sale', 'When the house sells, the bank gets paid back first.',
         row('Pay the bank back', fmtM(R.loan), 'neg', 'from the sale money'));
     }
-    h += '<div class="grand"><span>Total cash you need</span><b>' + fmtM(R.cashTotal) + '</b><em>' +
+    h += '<div class="grand"><span>Cash for this financing scenario</span><b>' + fmtM(R.cashTotal) + '</b><em>' +
       (R.reserve > 0.5 && R.interestCash < 0.5 ? 'closing + your part of the build · interest comes out of the reserve' : 'closing + your part of the build + interest') + '</em></div>';
+    h += '<p class="hint" id="lCashScope">Financing cash only. Excludes carrying costs (property taxes, insurance and utilities), separate due diligence and other costs outside this loan budget, and any cash shortfall at sale.</p>';
     $('lOut').innerHTML = h;
     celebrate('loan', 'lender', R.loan > 0 && R.build > 0 && R.gap + R.upfrontWork - R.upfrontDraw < 0.5, '🎉 The bank covers the whole build');
     try { localStorage.setItem(LKEY, JSON.stringify(ls)); } catch(e){}

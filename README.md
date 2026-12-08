@@ -5,7 +5,7 @@ Spec-build deal calculator by Rich Main. Free, no account. Calculations and save
 Open `index.html`, or visit the live page.
 
 **What it does:** enter a lot price, home size, build cost per square foot, and sale price per square foot.
-It returns the profit, the cash you need, your annual return, and a lot budget guideline of 15–20% of the finished sale value. Slide the percentage from 0–50% to compare lot budgets without changing your entered purchase price. Comparisons above 20% are clearly labeled as above the guideline. [Land guide formula and example](LAND-GUIDE.md).
+It returns projected profit before income taxes, estimated peak cash, annualized cash return, and a lot budget guideline of 15–20% of the finished sale value. Slide the percentage from 0–50% to compare lot budgets without changing your entered purchase price. Comparisons above 20% are clearly labeled as above the guideline. [Land guide formula and example](LAND-GUIDE.md).
 
 Quick Look and Full Underwrite treat build $/sqft as construction-only. Choose **All-in Budget** when your $/sqft already includes land and all project expenses except selling. That mode adds only selling costs, preserves the separate detailed inputs, and requires a cost breakdown before GC or loan calculations. [Budget scope and verified example](ALL-IN-BUDGET.md).
 
