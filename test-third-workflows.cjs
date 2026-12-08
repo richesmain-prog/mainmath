@@ -93,6 +93,35 @@ test('LOI land-to-value ratio accepts the full linked Spec range and diligence s
   assert.match(b.get('oOut').textContent, /At risk before the deposit goes hard\$130,000,000/);
 });
 
+test('LOI classifies the 15% and 20% land boundaries without changing the actual offer', t => {
+  for (const mode of ['quick', 'full', 'budget']) {
+    const b = boot(t);
+    b.w.document.querySelector('#segMode [data-mode="' + mode + '"]').click();
+    b.input('purchasePrice', 100000); b.input('buildableSqft', 1000); b.input('salePerSqft', 500);
+    b.w.document.querySelector('#segTab [data-tab="loi"]').click();
+    const landCard = () => [...b.get('oOut').querySelectorAll('.kpi')]
+      .find(card => card.querySelector('.k').textContent === 'Land vs. finished value');
+    // $500,000 finished value: $75,000 is exactly 15%; $100,000 is exactly 20%.
+    for (const [price, message] of [
+      [74999.99, 'below the 15% target; within the 20% land cap'],
+      [75000, 'within the 15–20% target range and 20% land cap'],
+      [100000, 'within the 15–20% target range and 20% land cap'],
+      [100000.01, 'above the 20% land cap']
+    ]) {
+      b.input('oPrice', price);
+      assert.equal(landCard().querySelector('.s').textContent, message, mode + ' at $' + price);
+      assert.equal(Number(b.get('oPrice').value.replaceAll(',', '')), price);
+      assert.ok(b.get('oLetter').textContent.includes('Purchase price. $' + price.toLocaleString('en-US')));
+      assert.equal(b.get('purchasePrice').value, '100,000', 'ratio guidance cannot overwrite entered Spec land');
+    }
+    b.input('salePerSqft', 0);
+    assert.equal(landCard().querySelector('.v').textContent, '—');
+    assert.equal(landCard().querySelector('.s').textContent, 'add a sale price on the Spec Build tab');
+    assert.equal(b.get('oPrice').value, '100,000.01', 'missing value leaves actual offer intact');
+    assert.match(b.get('oLetter').textContent, /Purchase price\. \$100,000\.01/);
+  }
+});
+
 test('an older asynchronous import cannot overwrite a newer selected file', t => {
   const b = boot(t, { delayedRead:true });
   const older = { name:'Older', inputs:{ purchasePrice:100000 } }, newer = { name:'Newer', inputs:{ purchasePrice:200000 } };

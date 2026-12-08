@@ -25,9 +25,10 @@ The original detailed scenario (six construction months, three sale months, Quic
 - The entered land amount is already part of the budget, not another expense. Changing that allocation alone does not change the total project budget.
 - Budget mode does not estimate cash needed, annualized cash IRR, partner distributions or a deal score from an unsplit total.
 - GC and lender workflows require a detailed cost breakdown. Budget mode displays a clear handoff instead of generating contracts or loan estimates from an invented construction cost. LOI continues to use the actual entered land price and sale value.
-- The budget land ceiling holds all nonland budget costs fixed. At 10% target, the example ceiling is $269,175. Recheck financing and other allowances before using a changed land price. This is not the detailed financing-aware solver.
+- The primary land guide uses 15–20% of the finished sale value in every mode. For this example, the range is $113,625–$151,500 and the 20% maximum is $151,500. A price below 15% is allowed. This guide is independent of costs and profit targets; it does not change the entered land price or guarantee profit.
+- The separate profit-based ceiling holds all nonland budget costs fixed. At a 10% margin target, this example's ceiling is $269,175. Use the lower of that ceiling and the $151,500 land cap. Recheck financing and other allowances before using a changed land price. This is not the detailed financing-aware solver.
 - Saved deals, reload, JSON import/export and copied summaries retain the chosen interpretation. Loaded/imported deals open Spec Build so stale GC/lender results cannot remain visible.
-- A budget below its included land amount is flagged; no land ceiling is returned.
+- A budget below its included land amount is flagged; no profit-based ceiling is returned. The sale-based land guide still displays the 15–20% range.
 
 ## Validation
 
