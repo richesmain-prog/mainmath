@@ -2,6 +2,8 @@
 
 MainMath calculates projections from entered assumptions. It does not verify bids, sale comps, paid expenses or lender commitments.
 
+**Current model distinction:** [Combined construction](COMBINED-WORKFLOW.md) includes hard and soft construction costs together and shows total project cash with simple cash-on-cash/annualized returns. The monthly draw and peak-cash descriptions below apply to **Itemized construction**. The historical release evidence below records the earlier scope-label correction; it does not describe the later combined-model implementation.
+
 - **Projected profit** is before income taxes and after entered project/selling costs. All-in Budget includes land, construction, design, permits, contingency, finance and carry in the entered aggregate; it adds selling separately. Detailed modes add the separately entered cost categories.
 - **Spec cash and annualized return** use even monthly construction spending and loan draws. Real reimbursement delays, deposits, retainage and procurement timing can change cash needs.
 - **Lender cost basis** is the modeled lot plus construction plus any financed interest reserve. It is not total project cost.

@@ -14,6 +14,8 @@ function boot(t, { local = {}, session = {}, fetch = async () => { throw new Err
   const vc = new VirtualConsole(); vc.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, { url:'https://math.therichmain.com/', runScripts:'dangerously', pretendToBeVisual:true,
     virtualConsole:vc, beforeParse(w) {
+      // These existing suites exercise the itemized model; fresh combined behavior has separate coverage.
+      w.localStorage.setItem('dmp_last_v1', '{}');
       for (const [key, value] of Object.entries(local)) w.localStorage.setItem(key, value);
       for (const [key, value] of Object.entries(session)) w.sessionStorage.setItem(key, value);
       w.HTMLElement.prototype.scrollIntoView = function() {};
@@ -48,7 +50,7 @@ function boot(t, { local = {}, session = {}, fetch = async () => { throw new Err
 }
 
 test('two unnamed deals saved on the same day remain separate', t => {
-  const b = boot(t); b.save('', 100000); b.click('btnReset'); b.save('', 200000);
+  const b = boot(t); b.save('', 100000); b.click('btnReset'); b.doc.querySelector('#segCostModel [data-cost-model=detailed]').click(); b.save('', 200000);
   assert.equal(b.saved().length, 2, 'automatic names must not overwrite earlier deals');
   assert.deepEqual(b.saved().map(d => d.inputs.purchasePrice).sort(), [100000, 200000]);
 });
@@ -131,7 +133,7 @@ test('queued unnamed save cannot name a reset or imported draft and overwrite it
     const queue = [], locks = { request:(_name, callback) => new Promise(resolve => queue.push(() => resolve(callback()))) };
     const b = boot(t, { locks }); b.save('', 100000);
     assert.equal(queue.length, 1);
-    if (replacement === 'reset') { b.click('btnReset'); b.input('purchasePrice', 200000); }
+    if (replacement === 'reset') { b.click('btnReset'); b.w.document.querySelector('#segCostModel [data-cost-model=detailed]').click(); b.input('purchasePrice', 200000); }
     else await b.imported({ inputs:{ purchasePrice:200000 } });
     queue.shift()(); await pause(0);
     assert.equal(b.get('dealName').value, '', 'previous save completion must not name the ' + replacement + ' draft');

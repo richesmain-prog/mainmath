@@ -369,6 +369,8 @@
     body.print-agreement > *{display:none!important}
     body.print-agreement > #agreementPrint{display:block!important;white-space:pre-wrap;font:11pt/1.4 Georgia,serif;margin:0}
   }
+.combined-workflow .chero,.combined-workflow .how,.combined-workflow #specView>.flowh,.combined-workflow #specView>.flow,.combined-workflow #specView>.hero{display:none}.model-toolbar{margin:20px 0}.cb-cols>.card,.cb-cols>div>.card{margin-bottom:18px}.cb-unit{display:flex;gap:5px;margin:10px 0}.cb-unit .on{border-color:var(--gold);background:rgba(242,182,50,.14);color:var(--gold)}.cb-check{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:16px;font-weight:650}.cb-check input{width:20px;height:20px;accent-color:#f2b632}.cb-info p{color:#aaa;line-height:1.65}.cb-info summary{cursor:pointer;font-weight:700}#cbProfitShare{width:100%;accent-color:#f2b632}#cbProfitShareValue{float:right;color:#f2b632;font-weight:700}#cbSummary{line-height:1.7}.cb-cols .split{grid-template-columns:1fr 1fr}.cb-cols .row{gap:14px}.cb-cols .row .v{white-space:nowrap}#cbInputWarning:empty{display:none}.model-toolbar #segCostModel{margin-bottom:14px}.model-toolbar #dealName{max-width:720px}
+@media(max-width:600px){.hd{flex-wrap:wrap;gap:8px}.hd .spacer{display:none}.hd .sub{font-size:10px}.hd .btn{padding:7px 9px;font-size:11px}.cb-cols .two,.cb-cols .three{grid-template-columns:1fr}.cb-cols .split{grid-template-columns:1fr}.cb-cols .kpis{grid-template-columns:1fr 1fr}.cb-cols .kpi .v{font-size:23px}.cb-cols .row{font-size:13px}.cb-cols .row .v{font-size:14px}.model-toolbar{padding:16px}.cb-cols .card{padding:16px}}
 </style>
 </head>
 <body>
@@ -381,6 +383,7 @@
       <div class="sub">deal math for builders · by Rich Main</div>
     </div>
     <div class="spacer"></div>
+    <button class="btn ghost" id="btnHow">How it works</button>
     <button class="btn ghost" id="btnSaved">Saved</button>
     <button class="btn" id="btnPrint">Print</button>
   </div>
@@ -469,15 +472,10 @@
     </div>
   </div>
 
-  <div class="cols">
-
-    <!-- ============ INPUTS ============ -->
-    <div class="card" id="inputsCard">
-      <h3>1 · The deal</h3>
-      <p class="hint" id="dealInputHint">Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.</p>
-
+<div class="card model-toolbar">
+<div class="seg" id="segCostModel" aria-label="Construction budget scope"><button data-cost-model="combined"><b>Combined construction</b>Hard + soft costs together</button><button data-cost-model="detailed"><b>Itemized construction</b>Hard costs + separate expenses</button></div>
       <div class="seg" id="segMode">
-        <button data-mode="quick" class="on"><b>Quick Look</b>Six boxes. We fill in the rest</button>
+        <button data-mode="quick" class="on"><b>Quick Look</b>Four inputs, sample assumptions</button>
         <button data-mode="full"><b>Full Underwrite</b>Change every number yourself</button>
         <button data-mode="budget"><b>All-in Budget</b>My cost already includes the whole project</button>
       </div>
@@ -487,6 +485,22 @@
         <label>Deal name <span class="tag">for saving</span></label>
         <input type="text" id="dealName" placeholder="e.g. Via De Oro spec" />
       </div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn gold" id="btnSave">Save deal</button>
+        <button class="btn" id="btnCopy">Copy summary</button>
+        <button class="btn" id="btnExport">Export file</button>
+        <button class="btn" id="btnImport">Import file</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+        <button class="btn ghost" id="btnReset">Reset</button>
+      </div></div>
+<div id="combinedView" hidden></div>
+  <div class="cols" id="detailedView">
+
+    <!-- ============ INPUTS ============ -->
+    <div class="card" id="inputsCard">
+      <h3>1 · The deal</h3>
+      <p class="hint" id="dealInputHint">Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.</p>
 
       <div class="blk b-land">
         <div class="bh"><span class="bi" aria-hidden="true">🌳</span><span style="flex:1"><span class="bt">The land</span><span class="bs">What you pay for the dirt.</span></span></div>
@@ -633,14 +647,7 @@
         </div>
       </details>
 
-      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button class="btn gold" id="btnSave">Save deal</button>
-        <button class="btn" id="btnCopy">Copy summary</button>
-        <button class="btn" id="btnExport">Export file</button>
-        <button class="btn" id="btnImport">Import file</button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
-        <button class="btn ghost" id="btnReset">Reset</button>
-      </div>
+
     </div>
 
     <!-- ============ RESULTS ============ -->
@@ -729,9 +736,9 @@
 
   <div class="card" id="budgetToolNotice" hidden>
     <h3>A cost breakdown is needed for this step</h3>
-    <p>Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.</p>
+    <p id="budgetToolMessage">Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.</p>
     <button class="btn gold" id="budgetToFull">Open Full Underwrite to enter the breakdown</button>
-    <button class="btn" data-go="spec">Back to my all-in budget</button>
+    <button class="btn" data-go="spec">Back to my deal</button>
   </div>
 
   <!-- ============ CONTRACT PRICING ============ -->
@@ -1257,6 +1264,15 @@
     targetIrrPct: 25
   };
 
+  // Combined construction is a separate scope, never a reinterpretation of old saved hard costs.
+  var COMBINED_DEFAULTS = Object.assign({}, DEFAULTS, {
+    costModel:'combined', purchasePrice:100000, buildableSqft:2525,
+    constructionCostPerSqft:180, constructionTotal:454500,
+    salePerSqft:300, saleTotal:757500, buildUnit:'sqft', saleUnit:'sqft',
+    holdingCosts:null, timelineMonths:14, ltcPct:85, ratePct:11, pointsPct:2,
+    sellingCostPct:6, useLoan:true, demoCost:60000
+  });
+
   var num = function (v) { var n = Number(v); return Number.isFinite(n) ? n : 0; };
   var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
 
@@ -1272,7 +1288,7 @@
 
     i.buildMonths = clamp(Math.round(i.buildMonths), 1, 60);
     i.sellMonths = clamp(Math.round(i.sellMonths), 0, 24);
-    i.buildableSqft = clamp(i.buildableSqft, 1, 1e7);
+    i.buildableSqft = clamp(i.buildableSqft, raw && raw.costModel === 'combined' ? 0 : 1, 1e7);
     i.purchasePrice = clamp(i.purchasePrice, 0, 1e9);
 
     // no cost line may be negative: it breaks the solvers and the sanity checks
@@ -1303,6 +1319,14 @@
     i.useLoan = !!i.useLoan;
     i.hasPartner = !!i.hasPartner;
     i.includeCarryInBasis = !!i.includeCarryInBasis;
+    i.costModel = raw && raw.costModel === 'combined' ? 'combined' : 'detailed';
+    i.buildUnit = i.buildUnit === 'total' ? 'total' : 'sqft';
+    i.saleUnit = i.saleUnit === 'total' ? 'total' : 'sqft';
+    i.constructionCostPerSqft = clamp(num(i.constructionCostPerSqft === undefined ? 180 : i.constructionCostPerSqft), 0, 1e6);
+    i.constructionTotal = clamp(num(i.constructionTotal === undefined ? i.constructionCostPerSqft * i.buildableSqft : i.constructionTotal), 0, 1e13);
+    i.saleTotal = clamp(num(i.saleTotal === undefined ? i.salePerSqft * i.buildableSqft : i.saleTotal), 0, 1e13);
+    i.holdingCosts = !raw || raw.holdingCosts === undefined || raw.holdingCosts === null || raw.holdingCosts === '' ? null : clamp(num(raw.holdingCosts), 0, 1e10);
+    i.timelineMonths = clamp(Math.round(num(i.timelineMonths === undefined ? 14 : i.timelineMonths)), 0, 84);
     return i;
   }
 
@@ -1810,7 +1834,41 @@
              extraDays: extra, atRiskBefore: costs, atRiskAfter: costs + earnest };
   }
 
-  var API = { DEFAULTS: DEFAULTS, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, landPriceGuide: landPriceGuide, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
+  // Aggregate quote model. Keep full settings separate from fixed Quick assumptions.
+  function combined(raw, mode) {
+    var i = normalize(Object.assign({}, COMBINED_DEFAULTS, raw || {}, {costModel:'combined'}));
+    var quick = mode !== 'full';
+    var construction = i.buildUnit === 'total' ? i.constructionTotal : i.constructionCostPerSqft * i.buildableSqft;
+    var arv = i.saleUnit === 'total' ? i.saleTotal : i.salePerSqft * i.buildableSqft;
+    var demo = i.dealType === 'teardown' ? (quick ? 60000 : i.demoCost) : 0;
+    var holding = quick || i.holdingCosts === null ? (i.purchasePrice + construction) * .05 : i.holdingCosts;
+    var base = i.purchasePrice + construction + demo + holding;
+    var useLoan = quick ? true : i.useLoan;
+    var ltc = quick ? 85 : i.ltcPct, rate = quick ? null : i.ratePct, pointsPct = quick ? 2 : i.pointsPct;
+    var sellingPct = quick ? 6 : i.sellingCostPct;
+    var loan = useLoan ? base * ltc / 100 : 0;
+    var points = loan * pointsPct / 100;
+    var interest = quick ? loan * .08 : loan * rate / 100 * i.timelineMonths / 12;
+    var finance = points + interest;
+    var preSale = base + finance, selling = arv * sellingPct / 100;
+    var total = preSale + selling, profit = arv - total, cashBeforeSale = preSale - loan;
+    var shortfall = Math.max(0, loan - (arv - selling)), cash = cashBeforeSale + shortfall;
+    var coc = cash > 0 ? profit / cash * 100 : null;
+    var share = i.hasPartner ? i.myProfitShare / 100 : 1;
+    // Effective sale/sqft is used only for linked land/offer calculations.
+    i.salePerSqft = i.buildableSqft > 0 ? arv / i.buildableSqft : 0;
+    return {inputs:i, mode:quick ? 'quick' : 'full', construction:construction, demo:demo,
+      holdingCosts:holding, baseCost:base, arv:arv, loan:loan, loanToArv:arv > 0 ? loan/arv*100 : null,
+      useLoan:useLoan, ltcPct:ltc, ratePct:rate, pointsPct:pointsPct, sellingCostPct:sellingPct,
+      points:points, interest:interest, financeCost:finance, costBeforeSelling:preSale,
+      sellingCosts:selling, totalCost:total, profit:profit, margin:arv > 0 ? profit/arv*100 : null,
+      equityGap:base-loan, equityAndPoints:base-loan+points, remainingFinanceCash:interest,
+      cashBeforeSale:cashBeforeSale, cashShortfallAtSale:shortfall, totalProjectCash:cash, cashOnCash:coc, simpleAnnualReturn:!quick && coc !== null && i.timelineMonths > 0 ? coc*12/i.timelineMonths : null,
+      myProfit:profit*share, partnerProfit:profit*(1-share), months:i.timelineMonths,
+      breakEvenSale:sellingPct < 100 ? preSale/(1-sellingPct/100) : null};
+  }
+
+  var API = { DEFAULTS: DEFAULTS, COMBINED_DEFAULTS:COMBINED_DEFAULTS, combined:combined, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, landPriceGuide: landPriceGuide, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
               monthlyIrr: monthlyIrr, annualize: annualize, npv: npv,
               maxLandForMargin: maxLandForMargin, maxLandForIrr: maxLandForIrr,
               sensitivity: sensitivity, verdictFor: verdictFor, scoreDeal: scoreDeal };
@@ -1825,7 +1883,7 @@
   'use strict';
   var E = window.DealEngine;
   var $ = function(id){ return document.getElementById(id); };
-  var state = E.normalize({});
+  var state = E.normalize(E.COMBINED_DEFAULTS);
   var mode = 'quick';
   var money0 = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   var money2 = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2});
@@ -1993,17 +2051,150 @@
     clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
 
+  /* Combined construction workflow: a quote that already includes hard + soft costs. */
+  var CBFIELDS = {cbPurchasePrice:'purchasePrice',cbSqft:'buildableSqft',cbDemoCost:'demoCost',cbTimeline:'timelineMonths',cbLtc:'ltcPct',cbRate:'ratePct',cbPoints:'pointsPct',cbSellingCostPct:'sellingCostPct'};
+  function cbField(id,label,suffix,extra){
+    return '<div class="field"'+(extra||'')+'><label for="'+id+'">'+label+'</label><div class="inp '+(suffix?'has-suf':'has-pre')+'">'+(!suffix?'<span class="pre">$</span>':'')+'<input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" />'+(suffix?'<span class="suf">'+suffix+'</span>':'')+'</div></div>';
+  }
+  function buildCombinedView(){
+    $('combinedView').innerHTML = '<div class="cols cb-cols"><div>'+
+      '<section class="card"><h3>1 · What are you building?</h3><div class="seg" id="cbType"><button data-type="lot"><b>Empty Lot</b>Ground-up build</button><button data-type="teardown"><b>Tear-Down</b>Demo + rebuild</button></div>'+
+      '<div class="two">'+cbField('cbPurchasePrice','Lot / property purchase price')+cbField('cbSqft','Buildable home size','sqft')+'</div>'+
+      '<div class="two"><div><div class="cb-unit" id="cbBuildUnit" aria-label="Construction budget units"><button class="btn" data-unit="sqft">Per sqft</button><button class="btn" data-unit="total">Total</button></div>'+cbField('cbBuildCost','Construction budget · hard + soft')+'</div><div><div class="cb-unit" id="cbSaleUnit" aria-label="Sale price units"><button class="btn" data-unit="sqft">Per sqft</button><button class="btn" data-unit="total">Total</button></div>'+cbField('cbSalePrice','Projected sale price')+'</div></div>'+
+      '<div id="cbDemoField">'+cbField('cbDemoCost','Demolition budget')+'<p class="hint cb-quick">Quick Look uses a $60,000 demolition allowance. Edit it in Full Underwrite.</p></div>'+
+      '<p class="note" id="cbTotals"></p><div class="warn" id="cbInputWarning"></div>'+
+      '<div class="cb-full"><div class="two">'+cbField('cbHoldingCosts','Holding + purchase closing costs')+cbField('cbTimeline','Build + sale timeline','months')+'</div><p class="hint">Holding includes taxes, insurance, utilities and purchase closing costs. Clear the box to use 5% of land + construction; a typed amount stays fixed when the deal changes.</p></div></section>'+
+      '<section class="card cb-quick"><h3>2 · What are we assuming?</h3><div id="cbAssumptions"></div><p class="hint">These are sample assumptions, not a lender quote. Full Underwrite lets you edit them. Your Full settings remain saved while Quick Look uses these assumptions.</p></section>'+
+      '<section class="card cb-full"><h3>2 · How are you funding it?</h3><label class="cb-check"><input type="checkbox" id="cbUseLoan" /> Use a construction loan</label><div id="cbLoanFields"><div class="three">'+cbField('cbLtc','Lender funds · LTC','%')+cbField('cbRate','Annual interest rate','%')+cbField('cbPoints','Origination points','%')+'</div><p class="hint">Loan = LTC × (land + construction + demolition + holding/closing). Interest uses the full loan balance for the entire timeline. This is a conservative estimate; actual draws and lender eligibility may differ. No loan-to-value cap is assumed.</p></div></section>'+
+      '<section class="card cb-full"><h3>3 · What will it cost to sell?</h3>'+cbField('cbSellingCostPct','Selling costs · agent + seller closing','%')+'<p class="hint">Selling costs are charged once against the projected sale price.</p></section>'+
+      '<section class="card"><h3>How is the profit split?</h3><label class="cb-check"><input type="checkbox" id="cbPartner" /> Partner on this deal</label><div id="cbProfitFields"><label for="cbProfitShare">My share of profit <output id="cbProfitShareValue">20%</output></label><input type="range" id="cbProfitShare" min="0" max="100" step="1" value="20" /><p class="hint">This divides projected profit or loss. It does not determine each person’s cash contribution. Cash and returns shown here are for the whole deal.</p></div></section>'+
+      '<details class="card cb-info" id="cbInfo"><summary>How the numbers work</summary><p>Start with the land price, home size, combined construction quote and expected sale. The construction quote must already include the hard and soft costs, permits, contingency and applicable builder fees you expect to pay.</p><p>We add demolition when selected, holding and closing, financing, and selling. Profit equals sale price minus all of those costs, before income taxes.</p><p>Total project cash includes the equity gap, points and financing paid during the project, plus any shortfall at sale. It is a budget for the whole deal, not cash due at the acquisition closing. A reimbursement loan can require additional temporary cash.</p><p>Cash-on-cash = profit ÷ total project cash. In Full Underwrite, simple annual return = cash-on-cash × 12 ÷ months. It is not IRR and does not model the timing of individual cash contributions.</p></details></div>'+
+      '<div><section class="card"><div class="pill" id="cbVerdict"></div><div class="kpis" style="margin-top:18px">'+
+      '<div class="kpi"><div class="k">Cost before selling</div><div class="v" id="cbCostBeforeSelling"></div><div class="s">includes financing</div></div>'+
+      '<div class="kpi"><div class="k">Projected net profit</div><div class="v" id="cbProfit"></div><div class="s">after entered costs, before income taxes</div></div>'+
+      '<div class="kpi"><div class="k">Total project cash</div><div class="v" id="cbCash"></div><div class="s">whole deal, including financing cash</div></div>'+
+      '<div class="kpi"><div class="k" id="cbReturnLabel">Cash-on-cash</div><div class="v" id="cbReturn"></div><div class="s" id="cbReturnDetail"></div></div></div></section>'+
+      '<section class="card"><h3>Underwriting breakdown</h3><div id="cbBreakdown"></div></section>'+
+      '<section class="card"><h3>Cash needed for the whole deal</h3><div id="cbCashBreakdown"></div><p class="hint">Equity + points alone omits financing cash during the project. Selling costs are paid from sale proceeds; any shortage to repay the loan is shown separately. Confirm draw and reimbursement requirements with your lender.</p></section>'+
+      '<section class="card" id="cbPartnerResults"><h3>Profit split</h3><div class="split"><div class="kpi"><div class="k" id="cbPartnerProfitLabel"></div><div class="v" id="cbPartnerProfit"></div></div><div class="kpi gold"><div class="k" id="cbMyProfitLabel"></div><div class="v" id="cbMyProfit"></div></div></div></section>'+
+      '<section class="card solver"><div class="k" id="cbLandLabel"></div><div class="v" id="cbLandValue"></div><div class="land-scale"><label for="cbLandSlider">Lot budget · % of finished sale <output id="cbLandPctValue">20%</output></label><input type="range" id="cbLandSlider" min="0" max="50" step="0.5" value="20" /><div class="marks"><span>0%</span><span>20% guideline</span><span>50% max</span></div></div><p class="hint" id="cbLandDetail"></p><p class="hint">The target range is 15–20% of sale. Higher percentages are comparisons above that guideline. This changes the comparison only; it does not change the entered lot price or guarantee profit.</p></section>'+
+      '<section class="card"><p id="cbSummary"></p><p class="hint">A projection, not a verified property valuation. Replace sample budgets with complete bids, sold comps and lender terms.</p></section></div></div>';
+  }
+  buildCombinedView();
+  function readCombinedForm(){
+    function changed(id,key){var el=$(id),n=cleanNum(el.value);if(n!==null && el.value!==prettyNum(state[key]))state[key]=n;}
+    Object.keys(CBFIELDS).forEach(function(id){if(mode==='full'||id==='cbPurchasePrice'||id==='cbSqft')changed(id,CBFIELDS[id]);});
+    changed('cbBuildCost',state.buildUnit==='total'?'constructionTotal':'constructionCostPerSqft');
+    changed('cbSalePrice',state.saleUnit==='total'?'saleTotal':'salePerSqft');
+    if(mode==='full'){
+      state.holdingCosts=$('cbHoldingCosts').value.trim()===''?null:(cleanNum($('cbHoldingCosts').value)===null?state.holdingCosts:cleanNum($('cbHoldingCosts').value));
+      state.useLoan=$('cbUseLoan').checked;
+    }
+    state.hasPartner=$('cbPartner').checked;
+    state.myProfitShare=Number($('cbProfitShare').value);
+    state._name=$('dealName').value.trim();
+    if(state.buildableSqft>0){
+      if(state.buildUnit==='total')state.constructionCostPerSqft=state.constructionTotal/state.buildableSqft;
+      else state.constructionTotal=state.constructionCostPerSqft*state.buildableSqft;
+      if(state.saleUnit==='total')state.salePerSqft=state.saleTotal/state.buildableSqft;
+      else state.saleTotal=state.salePerSqft*state.buildableSqft;
+    }
+    return E.normalize(state);
+  }
+  function writeCombinedForm(){
+    if(!$('cbPurchasePrice'))return;
+    Object.keys(CBFIELDS).forEach(function(id){ if(document.activeElement!==$(id))$(id).value=prettyNum(state[CBFIELDS[id]]); });
+    if(document.activeElement!==$('cbBuildCost'))$('cbBuildCost').value=prettyNum(state[state.buildUnit==='total'?'constructionTotal':'constructionCostPerSqft']);
+    if(document.activeElement!==$('cbSalePrice'))$('cbSalePrice').value=prettyNum(state[state.saleUnit==='total'?'saleTotal':'salePerSqft']);
+    if(document.activeElement!==$('cbHoldingCosts'))$('cbHoldingCosts').value=state.holdingCosts===null?'':prettyNum(state.holdingCosts);
+    $('cbUseLoan').checked=state.useLoan; $('cbPartner').checked=state.hasPartner;
+    $('cbProfitShare').value=state.myProfitShare;
+    $('cbDemoCost').disabled=mode==='quick';
+    if(mode==='quick')$('cbDemoCost').value='60,000';
+    [['cbBuildUnit','buildUnit'],['cbSaleUnit','saleUnit'],['cbType','dealType']].forEach(function(pair){[].forEach.call($(pair[0]).children,function(b){b.classList.toggle('on',(b.dataset.unit||b.dataset.type)===state[pair[1]]);});});
+  }
+  function combinedSummary(r,name){
+    return [(name||'Deal')+' — MainMath · Combined construction · '+(r.mode==='quick'?'Quick Look':'Full Underwrite'),
+      'Projected sale '+fmtM(r.arv)+'; construction (hard + soft) '+fmtM(r.construction),
+      'Cost before selling '+fmtM(r.costBeforeSelling)+'; selling '+fmtM(r.sellingCosts)+'; total cost '+fmtM(r.totalCost),
+      'Projected profit before income taxes '+fmtM(r.profit)+' ('+pct(r.margin,2)+' margin)',
+      'Total project cash '+fmtM(r.totalProjectCash)+'; equity + points '+fmtM(r.equityAndPoints)+'; remaining financing cash '+fmtM(r.remainingFinanceCash)+(r.cashShortfallAtSale>0?'; shortfall at sale '+fmtM(r.cashShortfallAtSale):''),
+      'Cash-on-cash '+pct(r.cashOnCash,2)+(r.mode==='full'?'; simple annual return '+pct(r.simpleAnnualReturn,2)+' over '+r.months+' months (not IRR)':''),
+      r.inputs.hasPartner?'My '+tpct(r.inputs.myProfitShare)+' share of profit/loss '+fmtM(r.myProfit)+'; partner '+fmtM(r.partnerProfit):'No partner split.',
+      'Selected lot budget: '+tpct(r.inputs.landBudgetPct)+' of sale = '+fmtM(r.arv*r.inputs.landBudgetPct/100)+'; 15–20% range '+fmtM(r.arv*.15)+'–'+fmtM(r.arv*.20)].join('\n');
+  }
+  function renderCombined(input){
+    var r=E.combined(input,mode), full=mode==='full', g={selectedPct:input.landBudgetPct,selectedPrice:r.arv*input.landBudgetPct/100,low:r.arv*.15,high:r.arv*.20,askingPct:r.arv>0?input.purchasePrice/r.arv*100:null};
+    writeCombinedForm(); syncVisibility();
+    var verdict=r.margin===null?'Enter a projected sale':r.profit<0?'Loss — review this deal':r.profit===0?'Break-even — no profit cushion':r.margin<12?'Thin — proceed with caution':r.margin<20?'Moderate margin — verify costs':'Strong projected margin — verify assumptions';
+    $('cbVerdict').textContent=verdict+(r.margin===null?'':' · '+pct(r.margin)+' margin');
+    $('cbVerdict').className='pill '+(r.profit<=0?'p-dead':r.margin<20?'p-thin':'p-good');
+    $('cbCostBeforeSelling').textContent=fmtM(r.costBeforeSelling);
+    $('cbProfit').textContent=fmtM(r.profit); $('cbProfit').className='v '+(r.profit>=0?'pos':'neg');
+    $('cbCash').textContent=fmtM(r.totalProjectCash);
+    $('cbReturnLabel').textContent=full?'Simple annual return':'Cash-on-cash';
+    $('cbReturn').textContent=pct(full?r.simpleAnnualReturn:r.cashOnCash,1);
+    $('cbReturnDetail').textContent=full?pct(r.cashOnCash,1)+' cash-on-cash over '+r.months+' months; not IRR':'profit ÷ total project cash; not annualized';
+    $('cbTotals').textContent='Construction budget '+fmtM(r.construction)+' · Projected sale '+fmtM(r.arv);
+    $('cbBuildCost').closest('.field').querySelector('label').textContent='Construction · hard + soft '+(input.buildUnit==='total'?'(total)':'(per sqft)');
+    $('cbSalePrice').closest('.field').querySelector('label').textContent='Projected sale '+(input.saleUnit==='total'?'(total)':'(per sqft)');
+    $('cbHoldingCosts').placeholder=prettyNum((input.purchasePrice+r.construction)*.05)+' (auto)';
+    var invalid=[];
+    if(input.buildableSqft<=0)invalid.push('Enter a home size greater than zero. Unit conversion requires a valid area.');
+    if(full&&input.timelineMonths<=0)invalid.push('Enter a timeline greater than zero to calculate annual return.');
+    $('cbInputWarning').textContent=invalid.join(' '); $('cbInputWarning').style.display=invalid.length?'block':'none';
+    $('cbAssumptions').innerHTML=row('Holding + closing',fmtM(r.holdingCosts),'','5% of land + construction; demolition excluded')+row('Selling costs','6% of sale')+row('Loan','85% of eligible cost')+row('Financing allowance','10% of loan','','Includes 2% points + 8% other financing; no extra points added');
+    $('cbBreakdown').innerHTML=row('Projected sale (ARV)',fmtM(r.arv))+row('Land acquisition','−'+fmtM(input.purchasePrice))+row('Construction (hard + soft)','−'+fmtM(r.construction))+(r.demo?row('Demolition','−'+fmtM(r.demo)):'')+row('Holding + purchase closing','−'+fmtM(r.holdingCosts))+(full?row('Loan points','−'+fmtM(r.points))+row('Loan interest','−'+fmtM(r.interest),'',r.useLoan?fmtM(r.loan)+' loan · full balance for '+r.months+' months':'All cash; no financing costs'):row('Financing allowance','−'+fmtM(r.financeCost),'',fmtM(r.loan)+' loan · '+pct(r.loanToArv)+' of sale; includes points'))+row('Cost before selling',fmtM(r.costBeforeSelling))+row('Selling costs','−'+fmtM(r.sellingCosts),'',tpct(r.sellingCostPct)+' of sale')+row('Total cost including selling',fmtM(r.totalCost))+row('Projected net profit',fmtM(r.profit),r.profit>=0?'pos':'neg','Before income taxes')+row('Break-even sale',fmtM(r.breakEvenSale),'','Covers all entered costs at the selected selling percentage');
+    $('cbCashBreakdown').innerHTML=row('Project cost before financing',fmtM(r.baseCost))+row('Loan funding','−'+fmtM(r.loan))+row('Equity gap',fmtM(r.equityGap))+row('Points','+'+fmtM(r.points))+row('Equity + points',fmtM(r.equityAndPoints),'','Does not include the remaining financing cash')+row(full?'Interest during project':'Remaining financing allowance','+'+fmtM(r.remainingFinanceCash))+row('Cash before sale',fmtM(r.cashBeforeSale))+(r.cashShortfallAtSale>0?row('Additional cash to repay loan at sale','+'+fmtM(r.cashShortfallAtSale),'neg'):'')+row('Total project cash',fmtM(r.totalProjectCash));
+    $('cbPartnerResults').hidden=!input.hasPartner;
+    $('cbProfitShareValue').textContent=tpct(input.myProfitShare);
+    $('cbMyProfitLabel').textContent='My share ('+tpct(input.myProfitShare)+')';
+    $('cbPartnerProfitLabel').textContent='Partner share ('+tpct(100-input.myProfitShare)+')';
+    $('cbMyProfit').textContent=fmtM(r.myProfit); $('cbPartnerProfit').textContent=fmtM(r.partnerProfit);
+    ['landBudgetSlider','budgetLandSlider'].forEach(function(id){$(id).value=input.landBudgetPct;});
+    $('landBudgetPctValue').textContent=tpct(input.landBudgetPct); $('budgetLandPctValue').textContent=tpct(input.landBudgetPct);
+    $('cbLandSlider').value=input.landBudgetPct; $('cbLandPctValue').textContent=tpct(input.landBudgetPct);
+    $('cbLandLabel').textContent=(input.landBudgetPct===20?'Max lot price':'Lot budget')+' · '+tpct(input.landBudgetPct)+' of finished sale';
+    $('cbLandValue').textContent=r.arv>0?fmtM(g.selectedPrice):'—';
+    $('cbLandDetail').textContent=r.arv>0?fmtM(r.arv)+' × '+tpct(g.selectedPct)+' = '+fmtM(g.selectedPrice)+'. Target lot range: '+fmtM(g.low)+' (15%) to '+fmtM(g.high)+' (20%). Entered lot: '+pct(g.askingPct,2)+' of sale.':'Enter a projected sale to compare lot budgets.';
+    $('cbLandSlider').setAttribute('aria-valuetext',tpct(input.landBudgetPct)+' of sale; '+fmtM(g.selectedPrice));
+    $('cbSummary').textContent='Buy at '+fmtM(input.purchasePrice)+', build for '+fmtM(r.construction)+' and sell for '+fmtM(r.arv)+(full?' over '+r.months+' months':'')+' → '+fmtM(r.profit)+' projected profit before income taxes on '+fmtM(r.totalProjectCash)+' total project cash.';
+    $('heroMargin').innerHTML=pct(r.margin)+' <small>of the sale price is profit</small>'; $('heroProfit').textContent=fmtM(r.profit)+' projected profit before income taxes';
+    $('heroPill').textContent=verdict; $('heroPill').className=$('cbVerdict').className;
+    $('heroScore').textContent='—'; $('heroGrade').textContent='Review the margin and complete budget';
+    $('specNextHint').textContent='GC pricing needs a separate cost breakdown; your combined quote remains saved.';
+    if($('printHead'))$('printHead').textContent='MainMath — '+($('dealName').value.trim()||'Deal')+' · Combined construction';
+    window._last={input:r.inputs,combined:r,r:{inputs:r.inputs,lines:{arv:r.arv},profit:r.profit,margin:r.margin,peakEquity:r.totalProjectCash,score:{points:null}}};
+    renderLoi(); paintPressed();
+    try{localStorage.setItem('dmp_last_v1',JSON.stringify(E.normalize(state)));}catch(e){}
+  }
+  Object.keys(CBFIELDS).concat(['cbBuildCost','cbSalePrice','cbHoldingCosts']).forEach(function(id){
+    $(id).addEventListener('input',render);
+    $(id).addEventListener('blur',function(){state=readCombinedForm();writeForm();render();});
+    $(id).addEventListener('focus',function(){this.select();});
+  });
+  ['cbUseLoan','cbPartner','cbProfitShare'].forEach(function(id){$(id).addEventListener('input',function(){readCombinedForm();syncVisibility();render();});});
+  $('btnHow').addEventListener('click',function(){if(state.costModel==='combined'&&mode!=='budget'){setTab('spec');$('cbInfo').open=true;$('cbInfo').scrollIntoView({behavior:'smooth',block:'start'});$('cbInfo').querySelector('summary').focus();}else{document.querySelector('.how').scrollIntoView({behavior:'smooth',block:'start'});}});
+  $('cbLandSlider').addEventListener('input',function(){state.landBudgetPct=Number(this.value);render();});
+  [['cbBuildUnit','buildUnit','constructionCostPerSqft','constructionTotal'],['cbSaleUnit','saleUnit','salePerSqft','saleTotal']].forEach(function(pair){
+    $(pair[0]).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state=readCombinedForm();if(state.buildableSqft<=0){toast('Enter a home size greater than zero before switching units.');return;}var unit=b.dataset.unit;if(unit!==state[pair[1]]){if(unit==='total')state[pair[3]]=state[pair[2]]*state.buildableSqft;else state[pair[2]]=state[pair[3]]/state.buildableSqft;state[pair[1]]=unit;}writeForm();render();});
+  });
+  $('cbType').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;readCombinedForm();state.dealType=b.dataset.type;writeForm();render();});
+  $('segCostModel').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;readForm();state.costModel=b.dataset.costModel;writeForm();render();toast(state.costModel==='combined'?'Using the saved combined construction quote.':'Using itemized hard cost and separate expenses. Review the breakdown.');});
+
   function readForm(){
+    if (state.costModel === 'combined' && mode !== 'budget') return readCombinedForm();
     FIELDS.forEach(function(f){
       var el = $(f); if (!el) return;
       var cleaned = cleanNum(el.value);
-      if (cleaned !== null) state[f] = cleaned;
+      if (cleaned !== null && el.value !== prettyNum(state[f])) state[f] = cleaned;
     });
     state.useLoan = $('swLoan').classList.contains('on');
     state.hasPartner = $('swPartner').classList.contains('on');
     state.interestMethod = $('swMethod').classList.contains('on') ? 'draw' : 'flat';
     state.includeCarryInBasis = false;
     state._name = $('dealName').value.trim();
+    state.saleTotal=state.salePerSqft*state.buildableSqft;
     return E.normalize(state);
   }
 
@@ -2014,11 +2205,22 @@
     $('swPartner').classList.toggle('on', state.hasPartner);
     $('swMethod').classList.toggle('on', state.interestMethod !== 'flat');
     $('dealName').value = state._name || '';
+    writeCombinedForm();
     syncVisibility();
   }
 
   function syncVisibility(){
-    var full = mode === 'full', budget = mode === 'budget';
+    var full = mode === 'full', budget = mode === 'budget', combined = state.costModel === 'combined' && !budget;
+    document.body.classList.toggle('combined-workflow', combined);
+    $('combinedView').hidden = !combined; $('detailedView').hidden = combined;
+    [].forEach.call($('segCostModel').children, function(b){ b.classList.toggle('on', b.dataset.costModel === state.costModel); b.setAttribute('aria-pressed', b.classList.contains('on')); });
+    $('segCostModel').hidden = budget;
+    $('costScope').textContent = budget ? 'Your complete project budget already includes land, construction, holding and financing. Only selling costs are added.' : combined ? 'Combined construction includes hard + soft costs, permits and contingency in your quoted budget. Land, demolition, holding/closing, financing and selling are added separately. Include the GC fee in your quote if applicable.' : 'Itemized construction starts with hard costs only, then adds each separate expense. Old saved deals keep this scope.';
+    [].forEach.call(document.querySelectorAll('.cb-full'), function(e){ e.hidden = !full; });
+    [].forEach.call(document.querySelectorAll('.cb-quick'), function(e){ e.hidden = full; });
+    if ($('cbDemoField')) $('cbDemoField').hidden = state.dealType !== 'teardown';
+    if ($('cbLoanFields')) $('cbLoanFields').hidden = !state.useLoan;
+    if ($('cbProfitFields')) $('cbProfitFields').hidden = !state.hasPartner;
     $('dealInputHint').textContent = budget ? 'Enter your complete project budget. Selling costs stay separate; no other costs are added.' : 'Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.';
     [].forEach.call(document.querySelectorAll('.advA'), function(e){ e.classList.toggle('show', full); });   // extra boxes live inside each colored block
     $('sellingCostPct').closest('.advA').classList.toggle('show', full || budget);
@@ -2107,6 +2309,7 @@
   function render(){
     var input = readForm();
     if (mode === 'budget') { renderBudget(input); return; }
+    if (input.costModel === 'combined') { renderCombined(input); return; }
     // QUICK MODE: only the deal-specific numbers come from the form; the rest are sample assumptions.
     var calcInput = input;
     if (mode === 'quick') {
@@ -2410,7 +2613,7 @@
     el.addEventListener('blur', function(){ fresh = false; });
   });
   function paintPressed(){
-    [].forEach.call(document.querySelectorAll('#segMode button,#segType button,#segTab button,#segLoan button,.trow .vchip'), function(b){
+    [].forEach.call(document.querySelectorAll('#segMode button,#segCostModel button,#cbType button,#cbBuildUnit button,#cbSaleUnit button,#segType button,#segTab button,#segLoan button,.trow .vchip'), function(b){
       b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
     });
   }
@@ -2429,7 +2632,7 @@
     el.addEventListener('blur', function(){
       var n = cleanNum(el.value);
       if (n === null) { el.value = prettyNum(E.normalize(state)[f]); state[f] = E.normalize(state)[f]; return; }   // never underwrite an invisible number
-      state[f] = n;
+      if (el.value !== prettyNum(state[f])) state[f] = n;
       var norm = E.normalize(state);      // show the value the engine will actually use
       el.value = prettyNum(norm[f]);
       state[f] = norm[f];
@@ -2455,11 +2658,13 @@
     return keys.some(function(k){ return String(state[k]) !== String(E.DEFAULTS[k]); });
   }
   function setMode(m, fromClick){
+    if(m==='budget'&&state.costModel==='combined'&&E.normalize(state).buildableSqft<=0){toast('Enter a home size greater than zero before using a per-square-foot all-in budget.');return;}
     if (m === 'quick' && fullSettingsDiffer()) toast('Quick Look uses sample assumptions — your Full settings are saved and return when you switch back.');
+    readForm();
     mode = ['quick','full','budget'].indexOf(m) >= 0 ? m : 'quick';
     try { localStorage.setItem('dmp_mode_v1', m); } catch(e) {}
     [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === m); });
-    readForm();
+    writeForm();
     if (mode === 'budget' && state.allInCostPerSqft === null) {
       state.allInCostPerSqft = state.buildCostPerSqft;
       $('allInCostPerSqft').value = prettyNum(state.allInCostPerSqft);
@@ -2535,7 +2740,7 @@
   });
   $('btnPrint').addEventListener('click', function(){ clearAgreementPrint(); window.print(); });
   $('btnReset').addEventListener('click', function(){
-    state = E.normalize({}); mode = 'quick'; try { localStorage.setItem('dmp_mode_v1','quick'); } catch(e){}
+    state = E.normalize(E.COMBINED_DEFAULTS); mode = 'quick'; try { localStorage.setItem('dmp_mode_v1','quick'); } catch(e){}
     restoreTools();
     [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === 'quick'); });
     [].forEach.call($('segType').children, function(c){ c.classList.toggle('on', c.dataset.type === 'lot'); });
@@ -2545,6 +2750,7 @@
   function summaryText(){
     var d = window._last, r = d.r, p = r.inputs.hasPartner;
     var nm = ($('dealName').value || '').trim() || 'Deal';
+    if (d.combined) return combinedSummary(d.combined, nm);
     if (d.budget) {
       var b = d.budget;
       return [nm + ' — MainMath · All-in Budget',
@@ -2605,7 +2811,7 @@
     var list = JSON.parse(localStorage.getItem(KEY) || '[]');
     if (!Array.isArray(list) || list.some(function(d){
       return !d || typeof d.name !== 'string' || !d.inputs || typeof d.inputs !== 'object' || !d.snap ||
-        ['profit','cash','score'].some(function(k){ return !(d.mode === 'budget' && k !== 'profit' && d.snap[k] === null) && (typeof d.snap[k] !== 'number' || !isFinite(d.snap[k])); }) ||
+        ['profit','cash','score'].some(function(k){ return !((d.mode === 'budget' && k !== 'profit' || d.inputs.costModel === 'combined' && k === 'score') && d.snap[k] === null) && (typeof d.snap[k] !== 'number' || !isFinite(d.snap[k])); }) ||
         !(d.snap.margin === null || (typeof d.snap.margin === 'number' && isFinite(d.snap.margin)));
     })) throw new Error('Invalid saved deals');
     return list;
@@ -2650,7 +2856,7 @@
     if (!list.length) html = '<p style="color:#9C9A96">No saved deals yet.</p>';
     list.forEach(function(d, idx){
       html += '<div class="deal"><div><div class="n">'+esc(d.name)+'</div><div class="m">'+
-        pct(d.snap.margin)+' margin · '+fmtM(d.snap.profit)+(d.mode === 'budget' ? ' · all-in budget' : ' · score '+esc(d.snap.score))+'</div></div>'+
+        pct(d.snap.margin)+' margin · '+fmtM(d.snap.profit)+(d.mode === 'budget' ? ' · all-in budget' : d.inputs.costModel === 'combined' ? ' · combined construction' : ' · score '+esc(d.snap.score))+'</div></div>'+
         '<div style="display:flex;gap:6px"><button class="btn" data-load="'+idx+'">Load</button>'+
         '<button class="btn ghost" aria-label="Delete '+esc(d.name)+'" data-del="'+idx+'">✕</button></div></div>';
     });
@@ -3179,10 +3385,11 @@
   var VIEWS = { spec: 'specView', contract: 'contractView', lender: 'lenderView', loi: 'loiView' };
   function setTab(t){
     if (!VIEWS[t]) t = 'spec';
-    var needsBreakdown = mode === 'budget' && (t === 'contract' || t === 'lender');
+    var needsBreakdown = (mode === 'budget' || state.costModel === 'combined') && (t === 'contract' || t === 'lender');
+    $('budgetToolMessage').textContent = state.costModel === 'combined' && mode !== 'budget' ? 'Your combined construction quote includes hard and soft costs together. GC pricing needs the underlying job cost and fee separated so the fee is not added twice. The standalone lender tool uses an itemized cost basis; use the loan settings in Combined construction → Full Underwrite for this deal, or enter a separate breakdown here. Your combined quote and settings remain saved.' : 'Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.';
     $('budgetToolNotice').hidden = !needsBreakdown;
     Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = needsBreakdown || k !== t; });
-    if (t === 'contract') renderContract(); // refresh the project name after editing or saving in Spec Build
+    if (t === 'contract' && !needsBreakdown) renderContract(); // refresh the project name after editing or saving in Spec Build
     [].forEach.call($('segTab').children, function(c){ c.classList.toggle('on', c.dataset.tab === t); });
     try { localStorage.setItem('mm_tab_v1', t); } catch(e){}
     paintPressed();
@@ -3192,7 +3399,7 @@
     var b = e.target.closest('button'); if (b) setTab(b.dataset.tab);
   });
   $('budgetToFull').addEventListener('click', function(){
-    setMode('full'); setTab('spec');
+    readForm(); state.costModel = 'detailed'; writeForm(); setMode('full'); setTab('spec');
     $('buildCostPerSqft').focus();
     toast('Enter construction-only cost and each separate expense. Your all-in budget is saved.');
   });

@@ -13,6 +13,8 @@ function boot(storage = {}) {
   console.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, { url: 'https://math.therichmain.com/', runScripts: 'dangerously',
     pretendToBeVisual: true, virtualConsole: console, beforeParse(w) {
+      // These existing suites exercise the itemized model; fresh combined behavior has separate coverage.
+      w.localStorage.setItem('dmp_last_v1', '{}');
       for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, JSON.stringify(value));
       w.HTMLElement.prototype.scrollIntoView = function() {};
       w.HTMLCanvasElement.prototype.getContext = () => null;
@@ -34,7 +36,7 @@ function boot(storage = {}) {
     el.dispatchEvent(new w.Event('input', { bubbles: true }));
     if (doc.activeElement === el) el.blur(); else el.dispatchEvent(new w.Event('blur'));
   };
-  const click = id => get(id).click();
+  const click = id => { get(id).click(); if (id === 'btnReset') doc.querySelector('#segCostModel [data-cost-model=detailed]').click(); };
   const imported = async value => {
     const file = new w.File([JSON.stringify(value)], 'deal.json', { type: 'application/json' });
     Object.defineProperty(get('importFile'), 'files', { configurable: true, value: [file] });
@@ -95,7 +97,7 @@ function boot(storage = {}) {
   click('kExt'); assert.equal(get('oExtN').disabled, true); assert.equal(get('oExtDays').disabled, true);
   click('kExt'); assert.equal(get('oExtN').disabled, false); assert.equal(get('oExtN').value, '2');
   click('btnReset');
-  doc.querySelector('[data-type=teardown]').click();
+  doc.querySelector('#segType [data-type=teardown]').click();
   assert.equal(Number(get('cHard').value.replaceAll(',', '')), w._last.r.lines.hard + w._last.r.lines.demo, 'GC includes demolition');
   doc.querySelector('[data-mode=full]').click(); click('swMethod');
   assert.equal(get('swDutch').getAttribute('aria-checked'), 'true', 'loan method inherits Spec');
@@ -106,7 +108,7 @@ function boot(storage = {}) {
   click('swOwn'); assert.equal(get('lOwedField').hidden, false);
   click('swReserve'); assert.equal(get('swReserve').getAttribute('aria-checked'), 'true');
 
-  click('btnReset'); doc.querySelector('[data-mode=full]').click(); doc.querySelector('[data-type=teardown]').click();
+  click('btnReset'); doc.querySelector('[data-mode=full]').click(); doc.querySelector('#segType [data-type=teardown]').click();
   for (const [id, value] of Object.entries({ purchasePrice:400000, buildableSqft:3000, buildCostPerSqft:200,
     softCostPct:10, contingencyPct:5, permitFees:20000, demoCost:50000, salePerSqft:500,
     ltcPct:80, maxLtvPct:70, ratePct:12, pointsPct:2, lenderFee:3000, buyClosingPct:2, buildMonths:10, sellMonths:2 })) input(id, value);
@@ -138,7 +140,7 @@ function boot(storage = {}) {
 
   click('btnReset');
   click('kDensity');
-  const numeric = [...doc.querySelectorAll('input[inputmode=decimal]')];
+  const numeric = [...doc.querySelectorAll('input[inputmode=decimal]')].filter(el => !el.closest('#combinedView'));
   for (const el of numeric) {
     input(el.id, 1); assert.equal(Number(el.value.replaceAll(',', '')), 1, el.id + ' accepts a valid number');
     input(el.id, 'invalid'); assert.ok(Number.isFinite(Number(el.value.replaceAll(',', ''))), el.id + ' restores a usable number');
