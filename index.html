@@ -141,6 +141,15 @@
   .solver .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
   .solver .v{font-size:24px;font-weight:800;letter-spacing:-.7px;margin-top:2px}
   .solver .s{font-size:11.5px;color:#B9B4A6;margin-top:3px}
+  .land-scale{margin:12px 0;border-top:1px solid rgba(242,182,50,.22);padding-top:10px}
+  .land-scale label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--txt)}
+  .land-scale output{font-size:17px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .land-scale input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
+  .land-scale input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+  .land-scale .marks{position:relative;height:17px;font-size:10.5px;color:var(--mut)}
+  .land-scale .marks span{position:absolute;left:0}
+  .land-scale .marks span:nth-child(2){left:75%;transform:translateX(-50%)}
+  .land-scale .marks span:last-child{left:auto;right:0;color:var(--gold)}
   .trow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;
     border-top:1px solid rgba(242,182,50,.22)}
   .trow .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:2px}
@@ -656,10 +665,15 @@
       <p class="hint" id="breakEvenSummary"></p>
 
       <div class="solver">
-        <div class="k">🎯 Max lot price · 20% of finished sale</div>
+        <div class="k" id="solveLandLabel">Max lot price · 20% of finished sale</div>
         <div class="v" id="solveLand">—</div>
+        <div class="land-scale">
+          <label for="landBudgetSlider">Lot budget · % of sale <output id="landBudgetPctValue" for="landBudgetSlider">20%</output></label>
+          <input type="range" id="landBudgetSlider" min="0" max="20" step="0.5" value="20" aria-describedby="landBudgetHelp" />
+          <div class="marks" aria-hidden="true"><span>0%</span><span>15%</span><span>20% max</span></div>
+        </div>
         <div class="s" id="solveLandS">—</div>
-        <p class="hint">Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. Review project costs and profit before making an offer.</p>
+        <p class="hint" id="landBudgetHelp">Drag to compare lot budgets. Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. This changes the comparison, not your entered lot price or project profit.</p>
         <details id="profitLandDetails" style="margin-top:12px">
         <summary>Check the separate profit-based ceiling ▾</summary>
         <div class="k" style="margin-top:10px">Profit-based lot ceiling</div>
@@ -720,9 +734,14 @@
       </div>
       <div id="budgetEquation"></div>
       <div class="solver">
-        <div class="k">Max lot price · 20% of finished sale</div><div class="v" id="budgetLand">—</div>
+        <div class="k" id="budgetLandLabel">Max lot price · 20% of finished sale</div><div class="v" id="budgetLand">—</div>
+        <div class="land-scale">
+          <label for="budgetLandSlider">Lot budget · % of sale <output id="budgetLandPctValue" for="budgetLandSlider">20%</output></label>
+          <input type="range" id="budgetLandSlider" min="0" max="20" step="0.5" value="20" aria-describedby="budgetLandHelp" />
+          <div class="marks" aria-hidden="true"><span>0%</span><span>15%</span><span>20% max</span></div>
+        </div>
         <div class="s" id="budgetLandS"></div>
-        <p class="hint">Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. Review project costs and profit before making an offer.</p>
+        <p class="hint" id="budgetLandHelp">Drag to compare lot budgets. Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. This changes the comparison, not your entered lot price or project profit.</p>
         <details id="budgetProfitLandDetails" style="margin-top:12px">
         <summary>Check the separate profit-based ceiling ▾</summary>
         <div class="k" style="margin-top:10px">Profit-based lot ceiling</div><div class="v" id="budgetProfitLand">—</div>
@@ -1263,6 +1282,7 @@
     myProfitShare: 20,          // % of profit I keep
     myCashShare: 20,            // % of cash I put in
     targetMarginPct: 20,
+    landBudgetPct: 20,          // comparison only; 20% of gross sale remains the land cap
     targetIrrPct: 25
   };
 
@@ -1304,6 +1324,8 @@
     i.myProfitShare = clamp(i.myProfitShare, 0, 100);
     i.myCashShare = clamp(i.myCashShare, 0, 100);
     i.targetMarginPct = clamp(i.targetMarginPct, -100, 100);
+    var landPct = typeof i.landBudgetPct === 'number' || (typeof i.landBudgetPct === 'string' && i.landBudgetPct.trim() !== '') ? Number(i.landBudgetPct) : NaN;
+    i.landBudgetPct = Number.isFinite(landPct) ? Math.round(clamp(landPct, 0, 20) * 2) / 2 : DEFAULTS.landBudgetPct;
     i.targetIrrPct = clamp(i.targetIrrPct, -100, 1000);
     if (i.dealType !== 'teardown') i.dealType = 'lot';
     if (i.interestMethod !== 'flat') i.interestMethod = 'draw';
@@ -1526,6 +1548,7 @@
   function landPriceGuide(raw) {
     var i = normalize(raw), saleValue = i.buildableSqft * i.salePerSqft;
     return { saleValue: saleValue, low: saleValue * 0.15, high: saleValue * 0.20,
+             selectedPct: i.landBudgetPct, selectedPrice: saleValue * i.landBudgetPct / 100,
              askingPct: saleValue > 0 ? i.purchasePrice / saleValue * 100 : null };
   }
 
@@ -2056,15 +2079,24 @@
 
   function landGuideSummary(input){
     var g = E.landPriceGuide(input);
-    return g.saleValue > 0 ? 'Land budget (15–20% of sale): ' + fmtM(g.low) + '–' + fmtM(g.high) + '; 20% maximum ' + fmtM(g.high)
+    return g.saleValue > 0 ? 'Selected lot budget: ' + tpct(g.selectedPct) + ' of sale = ' + fmtM(g.selectedPrice) + '\n'
+      + 'Land budget (15–20% of sale): ' + fmtM(g.low) + '–' + fmtM(g.high) + '; 20% maximum ' + fmtM(g.high)
       : 'Land budget: enter a sale price to calculate the 15–20% range.';
   }
 
   function renderLandGuide(input, id){
     var g = E.landPriceGuide(input);
-    $(id).textContent = g.saleValue > 0 ? fmtM(g.high) : '—';
+    [['landBudgetSlider','landBudgetPctValue'],['budgetLandSlider','budgetLandPctValue']].forEach(function(pair){
+      $(pair[0]).value = g.selectedPct;
+      $(pair[0]).setAttribute('aria-valuetext', tpct(g.selectedPct) + ' of finished sale; ' + (g.saleValue > 0 ? fmtM(g.selectedPrice) + ' lot budget' : 'enter a sale price to calculate the lot budget'));
+      $(pair[1]).textContent = tpct(g.selectedPct);
+    });
+    $(id + 'Label').textContent = (g.selectedPct === 20 ? 'Max lot price' : 'Lot budget') + ' · ' + tpct(g.selectedPct) + ' of finished sale';
+    $(id).textContent = g.saleValue > 0 ? fmtM(g.selectedPrice) : '—';
     $(id + 'S').textContent = g.saleValue > 0
-      ? 'Finished sale: ' + prettyNum(input.buildableSqft) + ' sf × ' + money2.format(input.salePerSqft) + '/sf = ' + fmtM(g.saleValue)
+      ? 'At ' + tpct(g.selectedPct) + ': ' + fmtM(g.saleValue) + ' × ' + tpct(g.selectedPct) + ' = ' + fmtM(g.selectedPrice)
+        + (g.selectedPct < 20 ? ' — ' + fmtM(g.high - g.selectedPrice) + ' below the 20% maximum. ' : '. ')
+        + 'Finished sale: ' + prettyNum(input.buildableSqft) + ' sf × ' + money2.format(input.salePerSqft) + '/sf = ' + fmtM(g.saleValue)
         + '. Lot range: ' + fmtM(g.low) + ' (15%) to ' + fmtM(g.high) + ' (20%). Your entered lot is ' + pct(g.askingPct, 2)
         + ' of sale, ' + (input.purchasePrice <= g.high ? 'within' : 'above') + ' the 20% cap.'
       : 'Enter a sale price per sqft to calculate the finished sale value and 15–20% lot range.';
@@ -2123,6 +2155,7 @@
         myProfitShare: input.myProfitShare,
         myCashShare: input.myCashShare,
         targetMarginPct: input.targetMarginPct,
+        landBudgetPct: input.landBudgetPct,
         targetIrrPct: input.targetIrrPct,
         useLoan: input.useLoan,
         interestMethod: input.interestMethod
@@ -2492,6 +2525,12 @@
   });
 
   $('advDetails').addEventListener('focusin', function(e){ if (e.target && e.target.classList && e.target.classList.contains('qh')) return; if (mode === 'quick') setMode('full'); });
+  ['landBudgetSlider','budgetLandSlider'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      state.landBudgetPct = E.normalize({ landBudgetPct: this.value }).landBudgetPct;
+      render();
+    });
+  });
   $('budgetTarget').addEventListener('input', function(){
     var n = cleanNum(this.value); if (n === null) return;
     $('targetMarginPct').value = E.normalize({ targetMarginPct:n }).targetMarginPct;

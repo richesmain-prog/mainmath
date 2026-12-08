@@ -45,9 +45,9 @@ test('decimal values preserve cents and asking prices above the guide remain vis
 
 test('zero sale and unsupported inputs use existing normalization without invented percentages', () => {
   for (const salePerSqft of [0, -1, Infinity, NaN, 'bad'])
-    assert.deepEqual(E.landPriceGuide({ ...deal, salePerSqft }), { saleValue: 0, low: 0, high: 0, askingPct: null });
+    assert.deepEqual(E.landPriceGuide({ ...deal, salePerSqft }), { saleValue: 0, low: 0, high: 0, selectedPct: 20, selectedPrice: 0, askingPct: null });
   assert.deepEqual(E.landPriceGuide({ buildableSqft: 0, salePerSqft: 300, purchasePrice: -1 }),
-    { saleValue: 300, low: 45, high: 60, askingPct: 0 });
+    { saleValue: 300, low: 45, high: 60, selectedPct: 20, selectedPrice: 60, askingPct: 0 });
   const max = E.landPriceGuide({ buildableSqft: 1e9, salePerSqft: 1e9, purchasePrice: 1e13 });
   assert.equal(max.saleValue, 1e13);
   assert.equal(max.low, 1.5e12);
