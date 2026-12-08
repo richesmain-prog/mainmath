@@ -36,3 +36,11 @@ Engine checks cover the independent formula, decimals, zero sale, normalized bou
 124 automated test groups and the 63-field workflow check passed. Live Chrome passed the land/profit scenarios, target independence, zero-sale handling, saving/reload, actual JSON download/import, copied summaries, GC/lender guards and unchanged LOI amounts. No browser errors, external POST requests or horizontal overflow at 375/768/1440 widths. Mobile and desktop screenshots were manually inspected.
 
 Independent review found the stale LOI 12% commentary, which was fixed and covered across all three modes before publication. GitHub regression checks passed before merge; the security reviewer also passed. Advisory approval/Bugbot checks remained pending at verification. No required branch checks were bypassed.
+
+## Slider release verification — December 8, 2026
+
+[PR #9](https://github.com/richesmain-prog/mainmath/pull/9) added the percentage slider and merged as `07cb13f71f803c655537630cccdcb8182a3e0369`. The [Pages deployment](https://github.com/richesmain-prog/mainmath/actions/runs/48156886156) succeeded. Live HTML matches source SHA-256 `94635867a2f7a3e0aadc404cce90ac13f62f944d2a925f2efd4f1ed89a631ae6`; both published tutorial images match the verified local files.
+
+131 automated test groups and the 63-field workflow check passed locally and in GitHub CI. Independent code review found no blockers. Native Chrome verified keyboard arrows/Home/End, dragging before mouse release, 0/15/17.5/20% prices, mode synchronization, reload, saved deals, actual JSON export/import and copied summaries. Actual purchase price and profit stayed unchanged. No page errors, external POST requests or overflow at 375/768/1440 widths. New mobile and desktop screenshots were manually inspected; no automated visual-baseline comparison was performed.
+
+The dedicated runner is `audit-evidence/land-slider-browser.cjs`; local and production results are in `land-slider-local.json` and `land-slider-live.json`. The security reviewer passed; advisory approval/Bugbot checks remained pending at verification. No required checks were bypassed.
