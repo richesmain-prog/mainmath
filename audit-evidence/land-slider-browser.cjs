@@ -3,7 +3,7 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'));
 const live = process.argv.includes('--live'), url = 'https://math.therichmain.com/';
-const output = process.env.LAND_SLIDER_QA_OUTPUT || '/tmp/mainmath-land-slider-40'; fs.mkdirSync(output, { recursive:true });
+const output = process.env.LAND_SLIDER_QA_OUTPUT || '/tmp/mainmath-land-slider-50'; fs.mkdirSync(output, { recursive:true });
 const evidence = { time:new Date().toISOString(), live, sourceSha256:crypto.createHash('sha256').update(html).digest('hex'), errors:[], posts:[], checks:[], widths:[] };
 const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
 (async () => {
@@ -41,45 +41,45 @@ const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
     for (const [id, value] of Object.entries({ purchasePrice:100000, buildableSqft:2525, buildCostPerSqft:185, salePerSqft:300, buildMonths:6, sellMonths:3 })) await input(id, value);
     for (const id of ['landBudgetSlider', 'budgetLandSlider']) {
       const slider = page.locator('#' + id);
-      for (const [attribute, value] of Object.entries({ type:'range', min:'0', max:'40', step:'0.5' })) assert.equal(await slider.getAttribute(attribute), value, id + ' ' + attribute);
+      for (const [attribute, value] of Object.entries({ type:'range', min:'0', max:'50', step:'0.5' })) assert.equal(await slider.getAttribute(attribute), value, id + ' ' + attribute);
       assert.equal(await slider.evaluate(el => el.labels.length > 0 || !!el.getAttribute('aria-label')), true, id + ' has a label');
     }
     await assertSelection(false, 20);
-    for (const percent of [0, 15, 17.5, 20, 30, 40]) { await setSlider('landBudgetSlider', percent); await assertSelection(false, percent); }
-    await page.locator('#landBudgetSlider').press('ArrowRight'); await assertSelection(false, 40);
+    for (const percent of [0, 15, 17.5, 20, 30, 40, 45, 50]) { await setSlider('landBudgetSlider', percent); await assertSelection(false, percent); }
+    await page.locator('#landBudgetSlider').press('ArrowRight'); await assertSelection(false, 50);
     await page.locator('#landBudgetSlider').press('Home'); await page.locator('#landBudgetSlider').press('ArrowLeft'); await assertSelection(false, 0);
-    await page.locator('#landBudgetSlider').press('End'); await assertSelection(false, 40);
-    evidence.checks.push('Native keyboard Home/End/arrows select 0%, 15% ($113625), 17.5% ($132563), 20% ($151500), 30% ($227250) and 40% ($303000); default remains20, endpoints clamp; actual land and profit do not change');
+    await page.locator('#landBudgetSlider').press('End'); await assertSelection(false, 50);
+    evidence.checks.push('Native keyboard Home/End/arrows select 0%, 15%, 17.5%, 20%, 30%, 40%, 45% ($340875) and 50% ($378750); default remains 20%, endpoints clamp; actual land and profit do not change');
     // Assert live input while the mouse is still held down, before the change/mouseup event.
     const slider = page.locator('#landBudgetSlider'); await slider.scrollIntoViewIfNeeded(); const box = await slider.boundingBox();
     await slider.evaluate(el => { window.sliderFrameLatencies = []; el.addEventListener('input', () => { const start = performance.now(); requestAnimationFrame(() => window.sliderFrameLatencies.push(performance.now() - start)); }, true); });
     await page.mouse.move(box.x + box.width - 8, box.y + box.height / 2); await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2, { steps:8 });
-    const dragged = num(await slider.inputValue()); assert.ok(dragged > 0 && dragged < 40, 'mouse drag changed slider before mouseup');
+    const dragged = num(await slider.inputValue()); assert.ok(dragged > 0 && dragged < 50, 'mouse drag changed slider before mouseup');
     await assertSelection(false, dragged); await page.mouse.up(); evidence.mouseDragPercent = dragged;
     evidence.mouseInputToAnimationFrameMs = await page.evaluate(() => window.sliderFrameLatencies.map(ms => Math.round(ms * 100) / 100));
     evidence.checks.push('Native mouse drag updates the displayed dollar amount during input, before mouseup');
-    await setSlider('landBudgetSlider', 30); await mode('full'); await assertSelection(false, 30);
-    await mode('budget'); await assertSelection(true, 30);
-    await page.locator('#budgetLandSlider').press('ArrowLeft'); await assertSelection(true, 29.5);
-    await page.locator('#budgetLandSlider').press('ArrowRight'); await assertSelection(true, 30);
-    await mode('quick'); await assertSelection(false, 30); await mode('budget');
-    evidence.checks.push('Quick Look, Full Underwrite and All-in Budget share30%; above20 warning remains visible; neither cost model changes profit');
+    await setSlider('landBudgetSlider', 45); await mode('full'); await assertSelection(false, 45);
+    await mode('budget'); await assertSelection(true, 45);
+    await page.locator('#budgetLandSlider').press('ArrowLeft'); await assertSelection(true, 44.5);
+    await page.locator('#budgetLandSlider').press('ArrowRight'); await assertSelection(true, 45);
+    await mode('quick'); await assertSelection(false, 45); await mode('budget');
+    evidence.checks.push('Quick Look, Full Underwrite and All-in Budget share 45%; above-20% warning remains visible; neither cost model changes profit');
     await page.locator('#btnSave').click(); await page.waitForFunction(() => JSON.parse(localStorage.getItem('dmp_deals_v1') || '[]').length === 1);
-    await page.reload({ waitUntil:'networkidle' }); await assertSelection(true, 30);
+    await page.reload({ waitUntil:'networkidle' }); await assertSelection(true, 45);
     await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copiedSlider = text; }; });
     await page.locator('#btnCopy').click(); const copied = await page.evaluate(() => window.copiedSlider);
-    assert.ok(copied.includes('30%') && copied.includes('$227,250') && copied.includes('$151,500'), 'copied summary distinguishes selection and guideline');
+    assert.ok(copied.includes('45%') && copied.includes('$340,875') && copied.includes('$151,500'), 'copied summary distinguishes selection and guideline');
     const pending = page.waitForEvent('download'); await page.locator('#btnExport').click(); const download = await pending;
     const bytes = fs.readFileSync(await download.path()), exported = JSON.parse(bytes);
-    assert.equal(exported.inputs.landBudgetPct, 30); assert.equal(exported.mode, 'budget');
+    assert.equal(exported.inputs.landBudgetPct, 45); assert.equal(exported.mode, 'budget');
     // Reset restores the sample deal as well as the default percentage.
     await page.locator('#btnReset').click(); assert.equal(num(await page.locator('#landBudgetSlider').inputValue()), 20);
     await page.locator('#importFile').setInputFiles({ name:'land-slider.json', mimeType:'application/json', buffer:bytes });
-    await page.waitForFunction(() => document.getElementById('dealName').value === 'Land slider browser QA'); await assertSelection(true, 30);
+    await page.waitForFunction(() => document.getElementById('dealName').value === 'Land slider browser QA'); await assertSelection(true, 45);
     await page.locator('#budgetLandSlider').press('Home'); await page.locator('#btnSaved').click();
-    await page.locator('#savedList [data-load="0"]').click(); await assertSelection(true, 30);
-    evidence.checks.push('Above20 selection30% survives automatic reload, real JSON download/import and saved-deal load; copy includes selection and fixed20% guideline');
+    await page.locator('#savedList [data-load="0"]').click(); await assertSelection(true, 45);
+    evidence.checks.push('Above-40% selection 45% survives automatic reload, real JSON download/import and saved-deal load; copy includes selection and fixed 20% guideline');
     await page.waitForFunction(() => getComputedStyle(document.getElementById('toast')).opacity === '0');
     await page.waitForFunction(() => !document.querySelector('canvas'));
     for (const width of [375, 768, 1440]) {
@@ -91,13 +91,13 @@ const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
       await page.locator('#budgetResults > .solver').screenshot({ path:path.join(output, (live ? 'live-' : '') + 'slider-panel-' + width + '.png') });
       evidence.widths.push({ width, overflow:false, sliderWithinViewport:true });
     }
-    await mode('quick'); await assertSelection(false, 30);
+    await mode('quick'); await assertSelection(false, 45);
     await page.locator('#resultsCard > .solver').scrollIntoViewIfNeeded();
     await page.locator('#resultsCard > .solver').screenshot({ path:path.join(output, (live ? 'live-' : '') + 'quick-slider-panel-1440.png') });
     assert.deepEqual(evidence.errors, []); assert.deepEqual(evidence.posts, []); evidence.passed = true;
     evidence.visualBaseline = 'New slider screenshots produced for manual inspection; no automated visual baseline comparison.';
   } finally {
-    await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'land-slider-40-live.json' : 'land-slider-40-local.json'), JSON.stringify(evidence, null, 2) + '\n');
+    await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'land-slider-50-live.json' : 'land-slider-50-local.json'), JSON.stringify(evidence, null, 2) + '\n');
   }
   console.log(JSON.stringify(evidence, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });
