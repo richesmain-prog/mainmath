@@ -34,3 +34,11 @@ The original detailed scenario (six construction months, three sale months, Quic
 `npm test` covers the historical detailed calculations plus independent all-in arithmetic, input boundaries and DOM workflows. `audit-evidence/all-in-budget-browser.cjs` provides isolated Chrome checks and responsive screenshots; `--live` additionally checks the served HTML hash. Test browsers block external POST requests.
 
 Graphify was built and refreshed as requested. Its code graph indexes tests but omits the inline HTML application scripts; targeted source inspection and executable tests were used for those calculations. Its existing SQL parser dependency warning does not affect this frontend change.
+
+## Release verification — December 8, 2026
+
+[PR #7](https://github.com/richesmain-prog/mainmath/pull/7) merged as `45a18ae28fa0b527ab8bfddd2f4f5d8c674fd5a9`. The [Pages deployment](https://github.com/richesmain-prog/mainmath/actions/runs/48153628589) succeeded. Live Chrome confirmed the served HTML SHA-256 `6248de17597418aa4cd5755710698d4d53405b8050616c3ea2f09ff8b17b0821` matches the verified source.
+
+115 automated test groups and 63 numeric-control DOM checks passed. Local and live Chrome checked 375/768/1440 widths, the reported scenario, mode/target/selling changes, saved deals, actual JSON download/import, copied summaries, GC/lender guards and LOI. No page exceptions, POST requests or horizontal overflow. An independent Chrome print check produced one page of budget results with no stale detailed-tool values. New visual baseline screenshots were manually inspected; no historical All-in Budget baseline exists.
+
+The PR regression and security checks passed. The two advisory Cursor approval/Bugbot checks were still running at merge; no required branch checks were bypassed. Independent review found a saved-mode stale-tab issue, which was fixed and covered by a regression before merge.
