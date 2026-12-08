@@ -44,3 +44,9 @@ Independent review found the stale LOI 12% commentary, which was fixed and cover
 131 automated test groups and the 63-field workflow check passed locally and in GitHub CI. Independent code review found no blockers. Native Chrome verified keyboard arrows/Home/End, dragging before mouse release, 0/15/17.5/20% prices, mode synchronization, reload, saved deals, actual JSON export/import and copied summaries. Actual purchase price and profit stayed unchanged. No page errors, external POST requests or overflow at 375/768/1440 widths. New mobile and desktop screenshots were manually inspected; no automated visual-baseline comparison was performed.
 
 The dedicated runner is `audit-evidence/land-slider-browser.cjs`; local and production results are in `land-slider-local.json` and `land-slider-live.json`. The security reviewer passed; advisory approval/Bugbot checks remained pending at verification. No required checks were bypassed.
+
+## Extended 40% range — December 8, 2026
+
+[PR #10](https://github.com/richesmain-prog/mainmath/pull/10) extends the comparison slider to 40%, retaining the 20% default and guideline. Merge `a6937dde668466bbae3aa5103ba0cd49d15a35b6` was published by the successful [Pages deployment](https://github.com/richesmain-prog/mainmath/actions/runs/48158509087). All PR checks passed, including regression, approval, Bugbot and security checks.
+
+131 automated groups and the 63-field workflow check pass. Live Chrome confirmed 30% = $227,250 and 40% = $303,000, keyboard endpoints, dragging, cross-mode synchronization, saving/reload, actual JSON export/import, copied summaries and unchanged entered price/profit. No page errors, external POSTs or overflow at 375/768/1440. Live and source HTML match SHA-256 `bd789122f41fedd35c45dd211bd56a49ffe8c5e691ac521c54da8e4f1f768ff3`. Evidence is preserved separately in `audit-evidence/land-slider-40-local.json` and `audit-evidence/land-slider-40-live.json`.
