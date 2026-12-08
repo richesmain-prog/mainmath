@@ -148,7 +148,7 @@
   .land-scale input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
   .land-scale .marks{position:relative;height:17px;font-size:10.5px;color:var(--mut)}
   .land-scale .marks span{position:absolute;left:0}
-  .land-scale .marks span:nth-child(2){left:75%;transform:translateX(-50%)}
+  .land-scale .marks span:nth-child(2){left:50%;transform:translateX(-50%)}
   .land-scale .marks span:last-child{left:auto;right:0;color:var(--gold)}
   .trow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;
     border-top:1px solid rgba(242,182,50,.22)}
@@ -669,11 +669,11 @@
         <div class="v" id="solveLand">—</div>
         <div class="land-scale">
           <label for="landBudgetSlider">Lot budget · % of sale <output id="landBudgetPctValue" for="landBudgetSlider">20%</output></label>
-          <input type="range" id="landBudgetSlider" min="0" max="20" step="0.5" value="20" aria-describedby="landBudgetHelp" />
-          <div class="marks" aria-hidden="true"><span>0%</span><span>15%</span><span>20% max</span></div>
+          <input type="range" id="landBudgetSlider" min="0" max="40" step="0.5" value="20" aria-describedby="landBudgetHelp" />
+          <div class="marks" aria-hidden="true"><span>0%</span><span>20% guideline</span><span>40% max</span></div>
         </div>
         <div class="s" id="solveLandS">—</div>
-        <p class="hint" id="landBudgetHelp">Drag to compare lot budgets. Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. This changes the comparison, not your entered lot price or project profit.</p>
+        <p class="hint" id="landBudgetHelp">Drag from 0–40% to compare lot budgets. Sale value = heated square footage × sale price per sqft. The target range is 15–20%; higher percentages are comparisons above that guideline. This changes the comparison, not your entered lot price or project profit.</p>
         <details id="profitLandDetails" style="margin-top:12px">
         <summary>Check the separate profit-based ceiling ▾</summary>
         <div class="k" style="margin-top:10px">Profit-based lot ceiling</div>
@@ -737,11 +737,11 @@
         <div class="k" id="budgetLandLabel">Max lot price · 20% of finished sale</div><div class="v" id="budgetLand">—</div>
         <div class="land-scale">
           <label for="budgetLandSlider">Lot budget · % of sale <output id="budgetLandPctValue" for="budgetLandSlider">20%</output></label>
-          <input type="range" id="budgetLandSlider" min="0" max="20" step="0.5" value="20" aria-describedby="budgetLandHelp" />
-          <div class="marks" aria-hidden="true"><span>0%</span><span>15%</span><span>20% max</span></div>
+          <input type="range" id="budgetLandSlider" min="0" max="40" step="0.5" value="20" aria-describedby="budgetLandHelp" />
+          <div class="marks" aria-hidden="true"><span>0%</span><span>20% guideline</span><span>40% max</span></div>
         </div>
         <div class="s" id="budgetLandS"></div>
-        <p class="hint" id="budgetLandHelp">Drag to compare lot budgets. Sale value = heated square footage × sale price per sqft. A lot below 15% also fits the 20% cap. This changes the comparison, not your entered lot price or project profit.</p>
+        <p class="hint" id="budgetLandHelp">Drag from 0–40% to compare lot budgets. Sale value = heated square footage × sale price per sqft. The target range is 15–20%; higher percentages are comparisons above that guideline. This changes the comparison, not your entered lot price or project profit.</p>
         <details id="budgetProfitLandDetails" style="margin-top:12px">
         <summary>Check the separate profit-based ceiling ▾</summary>
         <div class="k" style="margin-top:10px">Profit-based lot ceiling</div><div class="v" id="budgetProfitLand">—</div>
@@ -1325,7 +1325,7 @@
     i.myCashShare = clamp(i.myCashShare, 0, 100);
     i.targetMarginPct = clamp(i.targetMarginPct, -100, 100);
     var landPct = typeof i.landBudgetPct === 'number' || (typeof i.landBudgetPct === 'string' && i.landBudgetPct.trim() !== '') ? Number(i.landBudgetPct) : NaN;
-    i.landBudgetPct = Number.isFinite(landPct) ? Math.round(clamp(landPct, 0, 20) * 2) / 2 : DEFAULTS.landBudgetPct;
+    i.landBudgetPct = Number.isFinite(landPct) ? Math.round(clamp(landPct, 0, 40) * 2) / 2 : DEFAULTS.landBudgetPct;
     i.targetIrrPct = clamp(i.targetIrrPct, -100, 1000);
     if (i.dealType !== 'teardown') i.dealType = 'lot';
     if (i.interestMethod !== 'flat') i.interestMethod = 'draw';
@@ -2081,6 +2081,7 @@
     var g = E.landPriceGuide(input);
     return g.saleValue > 0 ? 'Selected lot budget: ' + tpct(g.selectedPct) + ' of sale = ' + fmtM(g.selectedPrice) + '\n'
       + 'Land budget (15–20% of sale): ' + fmtM(g.low) + '–' + fmtM(g.high) + '; 20% maximum ' + fmtM(g.high)
+      + (g.selectedPct > 20 ? '\nSelected comparison is ' + fmtM(g.selectedPrice - g.high) + ' above the 20% guideline maximum.' : '')
       : 'Land budget: enter a sale price to calculate the 15–20% range.';
   }
 
@@ -2095,7 +2096,8 @@
     $(id).textContent = g.saleValue > 0 ? fmtM(g.selectedPrice) : '—';
     $(id + 'S').textContent = g.saleValue > 0
       ? 'At ' + tpct(g.selectedPct) + ': ' + fmtM(g.saleValue) + ' × ' + tpct(g.selectedPct) + ' = ' + fmtM(g.selectedPrice)
-        + (g.selectedPct < 20 ? ' — ' + fmtM(g.high - g.selectedPrice) + ' below the 20% maximum. ' : '. ')
+        + (g.selectedPct < 20 ? ' — ' + fmtM(g.high - g.selectedPrice) + ' below the 20% maximum. '
+          : g.selectedPct > 20 ? ' — ' + fmtM(g.selectedPrice - g.high) + ' above the 20% guideline maximum. ' : '. ')
         + 'Finished sale: ' + prettyNum(input.buildableSqft) + ' sf × ' + money2.format(input.salePerSqft) + '/sf = ' + fmtM(g.saleValue)
         + '. Lot range: ' + fmtM(g.low) + ' (15%) to ' + fmtM(g.high) + ' (20%). Your entered lot is ' + pct(g.askingPct, 2)
         + ' of sale, ' + (input.purchasePrice <= g.high ? 'within' : 'above') + ' the 20% cap.'
