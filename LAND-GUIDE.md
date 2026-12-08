@@ -11,6 +11,10 @@ The owner requested a land budget of 15–20% of the finished home's gross sale 
 
 For 2,525 sqft at $300/sqft, the finished sale is $757,500. The lot target range is **$113,625–$151,500**, with **$151,500 maximum**. The entered $100,000 lot is 13.2013% of sale and fits under the cap.
 
+The percentage slider starts at 20% and allows comparisons from 0–20% in 0.5-point steps. The main dollar amount updates while dragging, with the selected percentage in its heading. At 15%, the example shows $113,625; at 17.5%, $132,563 (rounded from $132,562.50); at 20%, $151,500. The 15–20% reference range and 20% maximum remain visible. Keyboard arrows change the slider by half a point; Home and End choose 0% and 20%.
+
+The selection is shared across Quick Look, Full Underwrite and All-in Budget. It is retained in autosave, saved deals, JSON exports/imports and copied summaries. Reset and older deals without a selection start at 20%. Invalid stored selections use 20%; valid values are bounded to 0–20% and rounded to half-point steps. The slider does not edit the actual lot price, profit target, project profit, loan, GC estimate or offer letter.
+
 This is the owner's allocation rule. It is independent of project expenses, financing, selling costs and profit targets. Changing those assumptions cannot change the sale-based cap. Changing square footage or sale price does. A missing/zero sale price displays an input prompt instead of a usable cap.
 
 ## Separate profit check

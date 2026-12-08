@@ -1,0 +1,43 @@
+{
+  "time": "2026-12-08T20:40:48.991Z",
+  "live": false,
+  "sourceSha256": "94635867a2f7a3e0aadc404cce90ac13f62f944d2a925f2efd4f1ed89a631ae6",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "Native keyboard Home/End/arrows select 0%, 15% ($113625), 17.5% ($132563) and 20% ($151500); endpoints clamp; actual land and profit do not change",
+    "Native mouse drag updates the displayed dollar amount during input, before mouseup",
+    "Quick Look, Full Underwrite and All-in Budget share the selected land percentage; neither cost model changes profit",
+    "Selected percentage survives automatic reload, real JSON download/import and saved-deal load; copy includes selection and fixed cap"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "overflow": false,
+      "sliderWithinViewport": true
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "sliderWithinViewport": true
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "sliderWithinViewport": true
+    }
+  ],
+  "mouseDragPercent": 11,
+  "mouseInputToAnimationFrameMs": [
+    13.6,
+    4.2,
+    4.1,
+    4.4,
+    4.2,
+    4.4,
+    4.1,
+    4.4
+  ],
+  "passed": true,
+  "visualBaseline": "New slider screenshots produced for manual inspection; no automated visual baseline comparison."
+}
