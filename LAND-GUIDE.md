@@ -24,3 +24,11 @@ Copied summaries, glossary, LOI land-to-value commentary and tutorial now distin
 ## Verification
 
 Engine checks cover the independent formula, decimals, zero sale, normalized boundaries and unchanged profit math. DOM checks cover all three modes, target independence, recalculation, copied summaries, and LOI thresholds. The isolated Chrome runner checks responsive layouts, persistence, export/import, linked tools and the reported example without submitting external POST requests. Evidence is recorded separately in `audit-evidence/land-guide-local.json` and, after release, `audit-evidence/land-guide-live.json`.
+
+## Release verification — December 8, 2026
+
+[PR #8](https://github.com/richesmain-prog/mainmath/pull/8) merged as `639b317b82e3e3caf596a5c819495aaa72f15f03`. The [Pages deployment](https://github.com/richesmain-prog/mainmath/actions/runs/48155109147) and regression checks succeeded. Live Chrome confirmed HTML SHA-256 `6cfd76b064d7e5257dddc3da11b0219f6aa899ef7f1ca48f824e4f1e0b1dfc4e` matches the tested source. Both updated tutorial images also match the published files.
+
+124 automated test groups and the 63-field workflow check passed. Live Chrome passed the land/profit scenarios, target independence, zero-sale handling, saving/reload, actual JSON download/import, copied summaries, GC/lender guards and unchanged LOI amounts. No browser errors, external POST requests or horizontal overflow at 375/768/1440 widths. Mobile and desktop screenshots were manually inspected.
+
+Independent review found the stale LOI 12% commentary, which was fixed and covered across all three modes before publication. GitHub regression checks passed before merge; the security reviewer also passed. Advisory approval/Bugbot checks remained pending at verification. No required branch checks were bypassed.
