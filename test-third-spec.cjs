@@ -97,15 +97,17 @@ const hand = { purchasePrice: 100000, buildableSqft: 1000, buildCostPerSqft: 240
   useLoan: false, ltcPct: 80, maxLtvPct: 100, ratePct: 12, pointsPct: 0, lenderFee: 0,
   buildMonths: 12, sellMonths: 0, salePerSqft: 500, sellingCostPct: 6 };
 
-test('cost KPI and copied summary disclose exclusion of the $30000 selling cost', () => {
+test('cost KPI includes the $30000 selling cost and copied summary reconciles both totals', () => {
   const p = page(hand);
   try {
-    assert.equal(p.get('kAllIn').textContent, '$355,000');
+    assert.equal(p.get('kAllIn').textContent, '$385,000');
     assert.equal(p.get('kProfit').textContent, '$115,000');
-    assert.equal(p.get('kAllIn').previousElementSibling.textContent, 'Cost before selling');
-    assert.match(p.get('kAllInS').textContent, /\$355.*before selling costs/);
+    assert.equal(p.get('kAllIn').previousElementSibling.textContent, 'Total cost including selling');
+    assert.match(p.get('kAllInS').textContent, /\$385.00.*including selling/);
+    assert.match(p.get('profitEquation').textContent, /\$500,000 sale − \$355,000 project costs − \$30,000 selling costs = \$115,000 profit/);
     p.get('btnCopy').click();
     assert.match(p.window.copiedText, /Cost before selling \$355,000/);
+    assert.match(p.window.copiedText, /Selling costs \$30,000.*Total cost including selling \$385,000/);
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }
 });

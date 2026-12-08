@@ -70,6 +70,8 @@
   .card .hint{font-size:11.5px;color:var(--mut);margin:0 0 12px}
 
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  [hidden]{display:none!important}
+  #segMode [data-mode="budget"]{grid-column:1/-1}
   .seg button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);
     border-radius:12px;padding:10px 8px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left}
   .seg button b{display:block;color:var(--txt);font-size:13px;margin-bottom:1px}
@@ -463,12 +465,14 @@
     <!-- ============ INPUTS ============ -->
     <div class="card" id="inputsCard">
       <h3>1 · The deal</h3>
-      <p class="hint">Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.</p>
+      <p class="hint" id="dealInputHint">Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.</p>
 
       <div class="seg" id="segMode">
         <button data-mode="quick" class="on"><b>Quick Look</b>Six boxes. We fill in the rest</button>
         <button data-mode="full"><b>Full Underwrite</b>Change every number yourself</button>
+        <button data-mode="budget"><b>All-in Budget</b>My cost already includes the whole project</button>
       </div>
+      <p class="hint" id="costScope">Quick Look and Full Underwrite use construction-only $/sqft. Already included land, design, permits and financing? Choose All-in Budget.</p>
 
       <div class="field">
         <label>Deal name <span class="tag">for saving</span></label>
@@ -512,6 +516,10 @@
           <label>Build cost / sqft <span class="tag">hard cost</span></label>
           <div class="inp has-pre"><span class="pre">$</span><input type="text" inputmode="decimal" autocomplete="off" id="buildCostPerSqft" step="5" /></div>
         </div>
+          <div class="field" id="budgetCostField" hidden>
+            <label for="allInCostPerSqft">All-in project cost / sqft <span class="tag">before selling</span></label>
+            <div class="inp has-pre"><span class="pre">$</span><input type="text" inputmode="decimal" autocomplete="off" id="allInCostPerSqft" /></div>
+          </div>
           <div class="field">
           <label>Build months</label>
           <div class="inp has-suf"><input type="text" inputmode="decimal" autocomplete="off" id="buildMonths" step="1" /><span class="suf">mo</span></div>
@@ -641,14 +649,17 @@
       <div class="kpis">
         <div class="kpi kc gold" style="--b:242,182,50"><div class="k">Profit</div><div class="v" id="kProfit">—</div><div class="s" id="kProfitS">after every cost</div></div>
         <div class="kpi kc" style="--b:125,211,252"><div class="k">Cash you need</div><div class="v" id="kCash">—</div><div class="s">the most out of your pocket at one time</div></div>
-        <div class="kpi kc" style="--b:52,211,153"><div class="k">Yearly return on your cash</div><div class="v" id="kIrr">—</div><div class="s" id="kIrrS">on your cash</div></div>
-        <div class="kpi kc" style="--b:196,181,253"><div class="k">Cost before selling</div><div class="v" id="kAllIn">—</div><div class="s" id="kAllInS">—</div></div>
+        <div class="kpi kc" style="--b:52,211,153"><div class="k">Annualized cash return (IRR)</div><div class="v" id="kIrr">—</div><div class="s" id="kIrrS">on your cash</div></div>
+        <div class="kpi kc" style="--b:196,181,253"><div class="k">Total cost including selling</div><div class="v" id="kAllIn">—</div><div class="s" id="kAllInS">—</div></div>
       </div>
+      <div class="note" id="profitEquation"></div>
+      <p class="hint" id="breakEvenSummary"></p>
 
       <div class="solver">
         <div class="k">🎯 The most you should pay for the lot</div>
         <div class="v" id="solveLand">—</div>
         <div class="s" id="solveLandS">—</div>
+        <p class="hint">Target = profit as a percentage of the sale price. This changes the recommended offer, not your entered lot price or current profit.</p>
         <div class="trow">
           <span class="lab">Profit target</span>
           <button class="chip" data-t="15">15%</button>
@@ -657,6 +668,7 @@
           <button class="chip" data-t="30">30%</button>
           <div class="inp has-suf"><input type="text" inputmode="decimal" autocomplete="off" id="targetInline" aria-label="Profit target percent" /><span class="suf">%</span></div>
         </div>
+        <details style="margin-top:12px"><summary>Separate annual cash-return target ▾</summary><div class="s" id="solveIrrS"></div></details>
       </div>
 
       <div class="blk b-house" style="margin-top:16px">
@@ -689,9 +701,35 @@
         verify costs with bids, comps with sold data, and loan terms with a lender before you commit money.
       </div>
     </div>
+    <div class="card" id="budgetResults" hidden>
+      <h3>2 · Your all-in budget</h3>
+      <p class="hint" id="budgetScope">Includes land, construction, design, permits, contingency, financing and carrying costs. Only selling costs are added. Confirm your budget covers all of these.</p>
+      <div class="warn" id="budgetWarning"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Net project profit</div><div class="v" id="budgetProfit">—</div><div class="s">after your budget and selling costs</div></div>
+        <div class="kpi"><div class="k">Profit margin</div><div class="v" id="budgetMargin">—</div><div class="s">profit ÷ sale price</div></div>
+        <div class="kpi"><div class="k">Total cost including selling</div><div class="v" id="budgetTotal">—</div><div class="s" id="budgetTotalS"></div></div>
+        <div class="kpi"><div class="k">Break-even sale / sqft</div><div class="v" id="budgetBreakEven">—</div><div class="s">covers the budget and selling costs; zero profit</div></div>
+      </div>
+      <div id="budgetEquation"></div>
+      <div class="solver">
+        <div class="k">Lot offer for your target margin</div><div class="v" id="budgetLand">—</div>
+        <div class="s" id="budgetLandS"></div>
+        <div class="field" style="margin-top:12px"><label for="budgetTarget">Target profit margin <span class="tag">% of sale</span></label><div class="inp has-suf"><input type="text" inputmode="decimal" autocomplete="off" id="budgetTarget" /><span class="suf">%</span></div></div>
+        <p class="hint">Changing the target calculates an offer; it does not change your current budget or profit.</p>
+      </div>
+      <p class="note">Cash needed and annualized return require your cash contributions and timing. An all-in budget cannot determine those, or separate the GC's work from financing costs. Use Full Underwrite with a cost breakdown for those calculations.</p>
+    </div>
   </div>
-  <div class="nextstep"><button class="btn gold" data-go="contract">Next: How do I pay my builder? →</button><span>Step 2 · Hire a GC. Your build cost carries over.</span></div>
+  <div class="nextstep"><button class="btn gold" data-go="contract">Next: How do I pay my builder? →</button><span id="specNextHint">Step 2 · Hire a GC. Your build cost carries over.</span></div>
   </div><!-- /specView -->
+
+  <div class="card" id="budgetToolNotice" hidden>
+    <h3>A cost breakdown is needed for this step</h3>
+    <p>Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.</p>
+    <button class="btn gold" id="budgetToFull">Open Full Underwrite to enter the breakdown</button>
+    <button class="btn" data-go="spec">Back to my all-in budget</button>
+  </div>
 
   <!-- ============ CONTRACT PRICING ============ -->
   <div id="contractView" hidden>
@@ -1189,6 +1227,7 @@
     purchasePrice: 1200000,     // land, or house+lot for a teardown
     buildableSqft: 5000,
     buildCostPerSqft: 285,      // HARD construction cost
+    allInCostPerSqft: null,     // complete project budget before selling; null preserves older saved deals
     softCostPct: 8,             // architect, engineering, design — % of hard
     contingencyPct: 6,          // % of hard+soft
     permitFees: 25000,          // permits, impact/utility tap fees ($)
@@ -1234,6 +1273,7 @@
 
     // no cost line may be negative: it breaks the solvers and the sanity checks
     i.buildCostPerSqft = clamp(i.buildCostPerSqft, 0, 1e6);
+    if (i.allInCostPerSqft !== null) i.allInCostPerSqft = clamp(num(i.allInCostPerSqft), 0, 1e6);
     i.softCostPct = clamp(i.softCostPct, 0, 100);
     i.contingencyPct = clamp(i.contingencyPct, 0, 100);
     i.permitFees = clamp(i.permitFees, 0, 1e9);
@@ -1469,6 +1509,29 @@
 
   /* ---------- solvers: null = no price reaches that target ---------- */
   var MAX_LAND = 1e9;   // same ceiling normalize() applies to purchasePrice
+  /* A supplied all-in budget already includes land, construction, carry and financing.
+     Only selling costs are added. A land-price scenario holds every other budget cost fixed. */
+  function allInBudget(raw) {
+    var i = normalize(raw);
+    var budgetPerSqft = i.allInCostPerSqft === null ? i.buildCostPerSqft : i.allInCostPerSqft;
+    var preSaleBudget = i.buildableSqft * budgetPerSqft;
+    var revenue = i.buildableSqft * i.salePerSqft;
+    var sellingCosts = revenue * i.sellingCostPct / 100;
+    var totalCost = preSaleBudget + sellingCosts;
+    var profit = revenue - totalCost;
+    var otherBudget = preSaleBudget - i.purchasePrice;
+    var invalidBudget = otherBudget < 0;
+    var ceiling = revenue * (1 - i.sellingCostPct / 100 - i.targetMarginPct / 100) - otherBudget;
+    return {
+      inputs: i, budgetPerSqft: budgetPerSqft, preSaleBudget: preSaleBudget,
+      revenue: revenue, sellingCosts: sellingCosts, totalCost: totalCost, profit: profit,
+      margin: revenue > 0 ? profit / revenue * 100 : null,
+      breakEvenSalePerSqft: budgetPerSqft / (1 - i.sellingCostPct / 100),
+      otherBudget: otherBudget, invalidBudget: invalidBudget,
+      maxLandForMargin: invalidBudget || revenue <= 0 || ceiling < 0 ? null : Math.min(MAX_LAND, ceiling)
+    };
+  }
+
   function irrOf(r, i) {
     var v = i.hasPartner ? r.myIrr : r.irr;
     return v === null || v === undefined || !isFinite(v) ? -1e12 : v;
@@ -1733,7 +1796,7 @@
              extraDays: extra, atRiskBefore: costs, atRiskAfter: costs + earnest };
   }
 
-  var API = { DEFAULTS: DEFAULTS, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
+  var API = { DEFAULTS: DEFAULTS, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
               monthlyIrr: monthlyIrr, annualize: annualize, npv: npv,
               maxLandForMargin: maxLandForMargin, maxLandForIrr: maxLandForIrr,
               sensitivity: sensitivity, verdictFor: verdictFor, scoreDeal: scoreDeal };
@@ -1773,11 +1836,11 @@
   }
   function tpct(v){ var d = Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1; return pct(v, d); }
   function prettyNum(n){
-    if (!isFinite(n)) return '';
+    if (n === null || !isFinite(n)) return '';
     return Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
   }
 
-  var FIELDS = ['purchasePrice','buildableSqft','buildCostPerSqft','salePerSqft','buildMonths','sellMonths',
+  var FIELDS = ['purchasePrice','buildableSqft','buildCostPerSqft','allInCostPerSqft','salePerSqft','buildMonths','sellMonths',
     'softCostPct','contingencyPct','permitFees','buyClosingPct','monthlyCarry','sellingCostPct','demoCost',
     'ltcPct','maxLtvPct','ratePct','pointsPct','lenderFee','myProfitShare','myCashShare',
     'targetMarginPct','targetIrrPct'];
@@ -1931,6 +1994,7 @@
   }
 
   function writeForm(){
+    if (mode === 'budget' && state.allInCostPerSqft === null) state.allInCostPerSqft = state.buildCostPerSqft;
     FIELDS.forEach(function(f){ if ($(f)) $(f).value = prettyNum(state[f]); });
     $('swLoan').classList.toggle('on', state.useLoan);
     $('swPartner').classList.toggle('on', state.hasPartner);
@@ -1940,13 +2004,21 @@
   }
 
   function syncVisibility(){
-    var full = mode === 'full';
+    var full = mode === 'full', budget = mode === 'budget';
+    $('dealInputHint').textContent = budget ? 'Enter your complete project budget. Selling costs stay separate; no other costs are added.' : 'Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.';
     [].forEach.call(document.querySelectorAll('.advA'), function(e){ e.classList.toggle('show', full); });   // extra boxes live inside each colored block
+    $('sellingCostPct').closest('.advA').classList.toggle('show', full || budget);
+    ['buildCostPerSqft','buildMonths','sellMonths'].forEach(function(f){ $(f).closest('.field').hidden = budget; });
+    $('budgetCostField').hidden = !budget;
+    $('segType').hidden = budget;
+    $('resultsCard').hidden = budget;
+    $('budgetResults').hidden = !budget;
+    $('specNextHint').textContent = budget ? 'A cost breakdown is needed to price your GC and loan.' : 'Step 2 · Hire a GC. Your build cost carries over.';
     $('advB').classList.toggle('show', state.useLoan);
     $('advC').classList.toggle('show', state.hasPartner);
     ['swLoan','swPartner','swMethod'].forEach(function(id){ var e = $(id); if (e) e.setAttribute('aria-checked', e.classList.contains('on') ? 'true' : 'false'); });
     $('demoField').style.display = state.dealType === 'teardown' ? 'block' : 'none';
-    $('lblLand').querySelector('.lt').textContent = state.dealType === 'teardown' ? 'House + lot price' : 'Lot purchase price';
+    $('lblLand').querySelector('.lt').textContent = budget ? 'Land already included in your budget' : state.dealType === 'teardown' ? 'House + lot price' : 'Lot purchase price';
     $('modeHint').textContent = full ? 'Full Underwrite. Every number is yours to set.'
       : 'Quick Look fills in the rest with sample assumptions: soft costs 8%, contingency 6%, permits $25k, buy closing 1.5%, carry $1,200/mo, a loan for 80% of cost (up to 72% of value) at 10.5% + 2 points + $4,500 fee, selling 6%, $60k demo on a tear-down'
         + (state.useLoan ? '' : ' Loan off (all cash).')
@@ -1962,8 +2034,42 @@
            '</span><span class="v '+(cls||'')+'">'+value+'</span></div>';
   }
 
+  function renderBudget(input){
+    var b = E.allInBudget(input);
+    $('budgetProfit').textContent = fmtM(b.profit);
+    $('budgetProfit').className = 'v ' + (b.profit >= 0 ? 'pos' : 'neg');
+    $('budgetMargin').textContent = pct(b.margin, 2);
+    $('budgetTotal').textContent = fmtM(b.totalCost);
+    $('budgetTotalS').textContent = money2.format(b.totalCost / input.buildableSqft) + '/sf including selling';
+    $('budgetBreakEven').textContent = money2.format(b.breakEvenSalePerSqft);
+    $('budgetEquation').innerHTML = row('Projected sale', fmtM(b.revenue), '', money2.format(input.salePerSqft) + '/sf × ' + prettyNum(input.buildableSqft) + ' sf')
+      + row('Your all-in project budget', '−' + fmtM(b.preSaleBudget), '', money2.format(b.budgetPerSqft) + '/sf; land and financing already included')
+      + row('Selling costs', '−' + fmtM(b.sellingCosts), '', tpct(input.sellingCostPct) + ' of sale')
+      + row('Net project profit', fmtM(b.profit), b.profit >= 0 ? 'pos' : 'neg');
+    $('budgetWarning').textContent = b.invalidBudget ? 'Your all-in project budget is less than the land amount you say it includes. Check the budget scope before using these results.' : '';
+    $('budgetWarning').style.display = b.invalidBudget ? 'block' : 'none';
+    $('budgetLand').textContent = b.maxLandForMargin === null ? (b.invalidBudget ? 'Check budget scope' : 'No price works') : fmtM(b.maxLandForMargin);
+    $('budgetLandS').textContent = b.maxLandForMargin === null
+      ? (b.invalidBudget ? 'The total budget must include at least the land price.' : b.revenue <= 0 ? 'Enter a sale price.' : 'No nonnegative lot price reaches this target with the other budget costs unchanged.')
+      : 'At ' + tpct(input.targetMarginPct) + ' margin, up to ' + fmtM(b.maxLandForMargin) + ' for the land, holding the other ' + fmtM(b.otherBudget) + ' of budget costs fixed. Financing and other allowances must be rechecked if the land price changes.';
+    if (document.activeElement !== $('budgetTarget')) $('budgetTarget').value = prettyNum(input.targetMarginPct);
+    $('heroMargin').innerHTML = pct(b.margin) + ' <small>of the sale price is profit</small>';
+    $('heroProfit').textContent = fmtM(b.profit) + ' project profit using your all-in budget';
+    $('heroPill').className = 'pill ' + (b.profit > 0 && !b.invalidBudget ? 'p-thin' : 'p-dead');
+    $('heroPill').textContent = b.invalidBudget ? 'Check budget scope' : b.revenue <= 0 ? 'Enter a sale price' : 'All-in budget estimate — verify the included costs';
+    $('heroScore').textContent = '—';
+    $('heroGrade').textContent = 'Cost breakdown needed for deal score';
+    if ($('printHead')) $('printHead').textContent = 'MainMath — ' + ($('dealName').value.trim() || 'Deal') + ' · All-in budget';
+    window._last = { input:input, budget:b, maxLand:b.maxLandForMargin,
+      r:{ inputs:input, lines:{ arv:b.revenue }, profit:b.profit, margin:b.margin, peakEquity:null, score:{ points:null } } };
+    renderLoi();
+    paintPressed();
+    try { var snap = E.normalize(state); snap._name = $('dealName').value.trim(); localStorage.setItem('dmp_last_v1', JSON.stringify(snap)); } catch(e){}
+  }
+
   function render(){
     var input = readForm();
+    if (mode === 'budget') { renderBudget(input); return; }
     // QUICK MODE: only the deal-specific numbers come from the form; the rest are sample assumptions.
     var calcInput = input;
     if (mode === 'quick') {
@@ -2024,10 +2130,13 @@
     $('kIrr').textContent = retPct === null ? '—' : irrSilly ? (retPct > 0 ? '>999%' : '<-99%') : pct(retPct, 0);
     $('kIrrS').textContent = irrSilly
       ? 'annualized over ' + r.months + ' mo — too short to read'
-      : (r.myCoc === null ? 'what your cash earns in a year' : pct(r.myCoc,0)+' total on your cash in '+r.months+' months');
+      : 'Reflects when cash goes in and out. ' + (r.myCoc === null ? 'No cash-return ratio available.' : pct(r.myCoc,0)+' profit ÷ peak cash over '+r.months+' months.');
     $('kIrr').className = 'v ' + ((retPct||0) >= 25 ? 'pos' : (retPct||0) >= 12 ? '' : 'neg');
-    $('kAllIn').textContent = fmtM(r.allInCost);
-    $('kAllInS').textContent = fmtM(r.allInPerSqft) + '/sf before selling costs · ' + fmtM(r.salePerSqft) + '/sf sale price';
+    $('kAllIn').textContent = fmtM(r.totalCost);
+    $('kAllInS').textContent = money2.format(r.totalCost / calcInput.buildableSqft) + '/sf including selling · ' + fmtM(r.salePerSqft) + '/sf sale price';
+    $('profitEquation').textContent = fmtM(L.arv) + ' sale − ' + fmtM(r.allInCost) + ' project costs − ' + fmtM(L.sellCosts) + ' selling costs = ' + fmtM(r.profit) + ' profit.';
+    $('breakEvenSummary').textContent = r.breakEvenSalePerSqft === null ? 'Break-even sale is above the supported price range.'
+      : 'Break-even sale at your current lot price: about ' + fmtM(r.breakEvenSalePerSqft * calcInput.buildableSqft) + ' (' + money2.format(r.breakEvenSalePerSqft) + '/sf). This covers costs with zero profit.';
 
     // ---- sanity checks: catch typos that make the model lie
     var warns = [];
@@ -2083,9 +2192,10 @@
     // second ceiling: the same deal measured on annual return instead of margin
     if (!unreachable && maxLand >= E.MAX_LAND) $('solveLandS').innerHTML += '<br><b>Above the $1B cap</b> — any land price up to $1B still clears this target.';
     var mli = E.maxLandForIrr(calcInput, calcInput.targetIrrPct);
-    $('solveLandS').innerHTML += '<br>' + (mli !== null
+    $('solveIrrS').innerHTML = (mli !== null
       ? 'At a ' + pct(calcInput.targetIrrPct, 0) + ' annual return the ceiling is <b>' + fmtM(mli) + '</b>' + (mli >= E.MAX_LAND ? ' — still clearing at the $1B cap.' : '.')
-      : 'A ' + pct(calcInput.targetIrrPct, 0) + ' annual return is not reachable on this deal at any land price.');
+      : 'A ' + pct(calcInput.targetIrrPct, 0) + ' annual return is not reachable on this deal at any land price.')
+      + '<br>Annual cash return (IRR) is different from profit margin. To meet both targets, use the lower eligible lot ceiling.';
 
     // keep the inline profit-target control in sync
     var ti = $('targetInline');
@@ -2189,7 +2299,10 @@
 
   /* ---------- field help: a (?) next to each label ---------- */
   var HELP = {
-    purchasePrice: function(){ return state.dealType === 'teardown'
+    allInCostPerSqft: 'Your entire project budget divided by heated sqft, including land, construction, design, permits, contingency, financing and carrying costs. Selling costs are added separately. This is not the construction-only input used by Quick Look and Full Underwrite.',
+    purchasePrice: function(){ return mode === 'budget'
+      ? 'The land cost already inside your all-in project budget. It is not added again. This allocation is used only to estimate a different lot offer while holding the rest of the budget fixed.'
+      : state.dealType === 'teardown'
       ? 'What you pay for the existing house and lot together. Closing costs go in <b>Buy closing costs</b> and the tear-down goes in <b>Demolition cost</b>. Don’t add them here.'
       : 'What you pay for the lot. Closing costs go in <b>Buy closing costs</b>, so don’t add them here.'; },
     buildableSqft: 'Heated living area only. <b>Don’t</b> count the garage, porches or patios, because comps sell on living area. Their cost goes into build cost per sqft.',
@@ -2298,7 +2411,7 @@
   });
 
   /* ---------- tap a number field: whole value selected, so typing replaces it ---------- */
-  FIELDS.concat(['targetInline'], CFIELDS, LFIELDS, OFIELDS).forEach(function(f){
+  FIELDS.concat(['targetInline','budgetTarget'], CFIELDS, LFIELDS, OFIELDS).forEach(function(f){
     var el = $(f); if (!el) return;
     var fresh = false;
     function selAll(){
@@ -2341,6 +2454,12 @@
   });
 
   $('advDetails').addEventListener('focusin', function(e){ if (e.target && e.target.classList && e.target.classList.contains('qh')) return; if (mode === 'quick') setMode('full'); });
+  $('budgetTarget').addEventListener('input', function(){
+    var n = cleanNum(this.value); if (n === null) return;
+    $('targetMarginPct').value = E.normalize({ targetMarginPct:n }).targetMarginPct;
+    render();
+  });
+  $('budgetTarget').addEventListener('blur', function(){ this.value = prettyNum(E.normalize(state).targetMarginPct); });
   (function(){
     var ti = $('targetInline');
     if (ti) ti.addEventListener('input', function(){
@@ -2383,10 +2502,14 @@
   }
   function setMode(m, fromClick){
     if (m === 'quick' && fullSettingsDiffer()) toast('Quick Look uses sample assumptions — your Full settings are saved and return when you switch back.');
-    mode = m;
+    mode = ['quick','full','budget'].indexOf(m) >= 0 ? m : 'quick';
     try { localStorage.setItem('dmp_mode_v1', m); } catch(e) {}
     [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === m); });
     readForm();
+    if (mode === 'budget' && state.allInCostPerSqft === null) {
+      state.allInCostPerSqft = state.buildCostPerSqft;
+      $('allInCostPerSqft').value = prettyNum(state.allInCostPerSqft);
+    }
     syncVisibility();
     render();
   }
@@ -2447,10 +2570,10 @@
         state = E.normalize(inp);
         state._name = typeof d.name === 'string' ? d.name : '';
         restoreTools(d.tools);
-        mode = d && d.mode === 'full' ? 'full' : 'quick';
+        mode = d && ['full','budget'].indexOf(d.mode) >= 0 ? d.mode : 'quick';
         try { localStorage.setItem('dmp_mode_v1', mode); } catch(e3){}
         [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === mode); });
-        syncType(); writeForm(); render(); toast('Imported');
+        syncType(); writeForm(); render(); setTab('spec'); toast('Imported');
       } catch(err) { toast('That file is not a MainMath export'); }
     };
     rd.readAsText(f);
@@ -2462,12 +2585,24 @@
     restoreTools();
     [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === 'quick'); });
     [].forEach.call($('segType').children, function(c){ c.classList.toggle('on', c.dataset.type === 'lot'); });
-    writeForm(); render(); toast('Reset to the sample deal');
+    writeForm(); render(); setTab('spec'); toast('Reset to the sample deal');
   });
 
   function summaryText(){
     var d = window._last, r = d.r, p = r.inputs.hasPartner;
     var nm = ($('dealName').value || '').trim() || 'Deal';
+    if (d.budget) {
+      var b = d.budget;
+      return [nm + ' — MainMath · All-in Budget',
+        'Sale ' + fmtM(b.revenue),
+        'All-in project budget ' + fmtM(b.preSaleBudget) + ' (' + money2.format(b.budgetPerSqft) + '/sf; includes land and financing)',
+        'Selling costs ' + fmtM(b.sellingCosts) + ' · Total cost including selling ' + fmtM(b.totalCost),
+        'Net project profit ' + fmtM(b.profit) + ' (' + pct(b.margin, 2) + ' margin)',
+        'Break-even sale ' + money2.format(b.breakEvenSalePerSqft) + '/sf',
+        b.invalidBudget ? 'Check scope: budget is less than the included land amount.' : 'Budget scope: all project costs except selling.',
+        'Cash needed and annualized return require a cost breakdown and funding schedule.'
+      ].join('\n');
+    }
     var ret = p ? r.myIrr : r.irr;
     var cash = p ? r.myCash : r.peakEquity;
     var profit = p ? r.myProfit : r.profit;
@@ -2475,6 +2610,7 @@
       nm + ' \u2014 MainMath',
       'Sale ' + fmtM(r.lines.arv) + ' (' + fmtM(r.salePerSqft) + '/sf \u00d7 ' + Math.round(r.inputs.buildableSqft) + ' sf)',
       'Land ' + fmtM(r.inputs.purchasePrice) + ' \u00b7 Build ' + fmtM(r.lines.buildTotal) + ' \u00b7 Cost before selling ' + fmtM(r.allInCost),
+      'Selling costs ' + fmtM(r.lines.sellCosts) + ' \u00b7 Total cost including selling ' + fmtM(r.totalCost),
       (p ? 'My profit ' : 'Net profit ') + fmtM(profit) + ' (' + pct(p ? (r.myCash > 0 ? r.myProfit / r.myCash * 100 : null) : r.margin) + (p ? ' on my cash' : ' margin') + ')',
       'Cash ' + fmtM(cash) + ' \u00b7 Return ' + (ret === null ? '\u2014'
         : Math.abs(ret) > 999 ? (ret > 0 ? '>999%' : '<-99%') : pct(ret, 0)) + ' annualized',
@@ -2516,7 +2652,7 @@
     var list = JSON.parse(localStorage.getItem(KEY) || '[]');
     if (!Array.isArray(list) || list.some(function(d){
       return !d || typeof d.name !== 'string' || !d.inputs || typeof d.inputs !== 'object' || !d.snap ||
-        ['profit','cash','score'].some(function(k){ return typeof d.snap[k] !== 'number' || !isFinite(d.snap[k]); }) ||
+        ['profit','cash','score'].some(function(k){ return !(d.mode === 'budget' && k !== 'profit' && d.snap[k] === null) && (typeof d.snap[k] !== 'number' || !isFinite(d.snap[k])); }) ||
         !(d.snap.margin === null || (typeof d.snap.margin === 'number' && isFinite(d.snap.margin)));
     })) throw new Error('Invalid saved deals');
     return list;
@@ -2561,7 +2697,7 @@
     if (!list.length) html = '<p style="color:#9C9A96">No saved deals yet.</p>';
     list.forEach(function(d, idx){
       html += '<div class="deal"><div><div class="n">'+esc(d.name)+'</div><div class="m">'+
-        pct(d.snap.margin)+' margin · '+fmtM(d.snap.profit)+' · score '+esc(d.snap.score)+'</div></div>'+
+        pct(d.snap.margin)+' margin · '+fmtM(d.snap.profit)+(d.mode === 'budget' ? ' · all-in budget' : ' · score '+esc(d.snap.score))+'</div></div>'+
         '<div style="display:flex;gap:6px"><button class="btn" data-load="'+idx+'">Load</button>'+
         '<button class="btn ghost" aria-label="Delete '+esc(d.name)+'" data-del="'+idx+'">✕</button></div></div>';
     });
@@ -2588,11 +2724,11 @@
       var d = list[at];
       state = E.normalize(d.inputs); state._name = d.name;
       restoreTools(d.tools);
-      mode = d.mode === 'full' ? 'full' : 'quick';
+      mode = ['full','budget'].indexOf(d.mode) >= 0 ? d.mode : 'quick';
       try { localStorage.setItem('dmp_mode_v1', mode); } catch(e){}
       [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === mode); });
       syncType();
-      writeForm(); render(); hideSaved(); toast('Loaded "'+d.name+'"');
+      writeForm(); render(); setTab('spec'); hideSaved(); toast('Loaded "'+d.name+'"');
     }
   });
   $('closeSaved').addEventListener('click', hideSaved);
@@ -2675,6 +2811,7 @@
     ].join('\n\n');
   }
   function renderContract(){
+    if (mode === 'budget') return;
     var d = window._last; if (!d || !$('cCards')) return;
     var src = { cHard: d.r.lines.hard + d.r.lines.demo, cPermits: d.input.permitFees, cContPct: d.input.contingencyPct,
                 cDesign: d.r.lines.soft, cGmp: 0 };
@@ -2776,6 +2913,7 @@
   });
   /* ---------- lender terms tab ---------- */
   function renderLender(){
+    if (mode === 'budget') return;
     var d = window._last; if (!d || !$('lOut')) return;
     var L = d.r.lines, inp = d.input;
     var src = { lLot: inp.purchasePrice, lBuild: L.buildTotal + L.demo, lArv: L.arv, lMonths: inp.buildMonths, lSell: inp.sellMonths,
@@ -3087,7 +3225,9 @@
   var VIEWS = { spec: 'specView', contract: 'contractView', lender: 'lenderView', loi: 'loiView' };
   function setTab(t){
     if (!VIEWS[t]) t = 'spec';
-    Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = k !== t; });
+    var needsBreakdown = mode === 'budget' && (t === 'contract' || t === 'lender');
+    $('budgetToolNotice').hidden = !needsBreakdown;
+    Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = needsBreakdown || k !== t; });
     if (t === 'contract') renderContract(); // refresh the project name after editing or saving in Spec Build
     [].forEach.call($('segTab').children, function(c){ c.classList.toggle('on', c.dataset.tab === t); });
     try { localStorage.setItem('mm_tab_v1', t); } catch(e){}
@@ -3096,6 +3236,11 @@
   }
   $('segTab').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (b) setTab(b.dataset.tab);
+  });
+  $('budgetToFull').addEventListener('click', function(){
+    setMode('full'); setTab('spec');
+    $('buildCostPerSqft').focus();
+    toast('Enter construction-only cost and each separate expense. Your all-in budget is saved.');
   });
   // workflow map and next-step buttons: open that step and bring the tabs into view
   [].forEach.call(document.querySelectorAll('[data-go]'), function(b){
@@ -3107,9 +3252,10 @@
   try { lastRaw = JSON.parse(localStorage.getItem('dmp_last_v1') || 'null'); } catch(e){}
   if (lastRaw) state = E.normalize(lastRaw);
   try {
-    if (localStorage.getItem('dmp_mode_v1') === 'full') {
-      mode = 'full';
-      [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === 'full'); });
+    var savedMode = localStorage.getItem('dmp_mode_v1');
+    if (savedMode === 'full' || savedMode === 'budget') {
+      mode = savedMode;
+      [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === mode); });
     }
   } catch(e){}
   syncType(); writeForm();
