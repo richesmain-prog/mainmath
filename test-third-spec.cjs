@@ -102,11 +102,19 @@ test('cost KPI includes the $30000 selling cost and copied summary reconciles bo
   try {
     assert.equal(p.get('kAllIn').textContent, '$385,000');
     assert.equal(p.get('kProfit').textContent, '$115,000');
+    assert.equal(p.get('kProfit').previousElementSibling.textContent, 'Projected profit');
+    assert.match(p.get('kProfitS').textContent, /before income taxes; after entered costs/);
+    assert.doesNotMatch(p.get('resultsCard').textContent, /after every cost/i);
+    assert.match(p.get('kCash').nextElementSibling.textContent, /even monthly spending and loan draws/);
+    assert.match(p.get('kIrrS').textContent, /even monthly spending and loan draws/);
     assert.equal(p.get('kAllIn').previousElementSibling.textContent, 'Total cost including selling');
     assert.match(p.get('kAllInS').textContent, /\$385.00.*including selling/);
-    assert.match(p.get('profitEquation').textContent, /\$500,000 sale − \$355,000 project costs − \$30,000 selling costs = \$115,000 profit/);
+    assert.match(p.get('profitEquation').textContent, /\$500,000 sale − \$355,000 project costs − \$30,000 selling costs = \$115,000 projected profit before income taxes/);
     p.get('btnCopy').click();
     assert.match(p.window.copiedText, /Cost before selling \$355,000/);
+    assert.match(p.window.copiedText, /Projected profit before income taxes \$115,000/);
+    assert.match(p.window.copiedText, /Profit scope: after entered costs; before income taxes/);
+    assert.match(p.window.copiedText, /annualized; even monthly spending and loan draws/);
     assert.match(p.window.copiedText, /Selling costs \$30,000.*Total cost including selling \$385,000/);
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }

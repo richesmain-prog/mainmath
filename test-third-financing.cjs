@@ -89,3 +89,44 @@ test('partial interest reserves disclose remaining interest paid by the borrower
   assert.equal(b.get('lOut').querySelector('.grand b').textContent, dollars(108800));
   assert.match(b.get('lOut').querySelectorAll('.kpis .s')[2].textContent, /partly paid from the reserve/);
 });
+
+test('lender cash is financing-only and reconciles to Spec cash after the excluded carry', t => {
+  // Independently worked user fixture: construction 467125 + 37370 + 30269.70 + 25000.
+  // Loan 80% of 659764.70 = 527811.76; points 10556.2352; interest 31769.29385.
+  const spec = { dealType:'lot', purchasePrice:100000, buildableSqft:2525, buildCostPerSqft:185,
+    softCostPct:8, contingencyPct:6, permitFees:25000, salePerSqft:300, sellingCostPct:6,
+    buyClosingPct:1.5, monthlyCarry:1200, buildMonths:6, sellMonths:3, useLoan:true,
+    ltcPct:80, maxLtvPct:72, ratePct:10.5, pointsPct:2, lenderFee:4500,
+    interestMethod:'draw', hasPartner:false };
+  const b = page(t, spec), E = b.w.DealEngine;
+  const R = E.lender({ lot:100000, build:559764.70, arv:757500, own:false, ltcPct:80,
+    ltvPct:72, landAdvPct:80, ratePct:10.5, pointsPct:2, fees:4500, closing:1500,
+    buildMonths:6, holdMonths:3, dutch:false, reserve:false, type:'ac' });
+  const near = (a, expected) => assert.ok(Math.abs(a - expected) < 0.00001, `${a} != ${expected}`);
+  near(R.cost, 659764.70);
+  near(R.cashClose, 36556.2352);
+  near(R.gap, 111952.94);
+  near(R.interestCash, 31769.29385);
+  near(R.cashTotal, 180278.46905);
+  near(R.cashTotal, R.cashClose + R.gap + R.interestCash);
+  near(b.w._last.r.lines.carryTotal, 12000); // Closing month plus the nine modeled months.
+  near(b.w._last.r.peakEquity, 192278.46905);
+  near(b.w._last.r.peakEquity - R.cashTotal, 12000);
+  assert.equal(b.get('lOut').querySelector('.grand b').textContent, '$180,278');
+  assert.equal(b.get('kCash').textContent, '$192,278');
+  assert.equal(b.get('lOut').querySelector('.grand span').textContent, 'Cash for this financing scenario');
+  assert.match(b.get('lHint').textContent, /^Lender cost basis \$659,765 =/);
+  assert.doesNotMatch(b.get('lResults').textContent, /Total cash you need|Total project cost/);
+  const scope = b.get('lCashScope');
+  assert.equal(scope.previousElementSibling.className, 'grand', 'exclusions are immediately beside the cash total');
+  assert.match(scope.textContent, /property taxes, insurance and utilities/);
+  assert.match(scope.textContent, /separate due diligence and other costs outside this loan budget/);
+  assert.match(scope.textContent, /any cash shortfall at sale/);
+
+  // A changed property carry belongs to Spec, not this loan budget; its separate scope stays visible.
+  b.input('monthlyCarry', 2400);
+  assert.equal(b.get('lOut').querySelector('.grand b').textContent, '$180,278');
+  near(b.w._last.r.peakEquity - R.cashTotal, 24000);
+  assert.equal(b.get('kCash').textContent, '$204,278');
+  assert.ok(!b.get('lCashScope').hidden);
+});
