@@ -1,0 +1,39 @@
+{
+  "time": "2026-12-08T21:05:59.663Z",
+  "live": false,
+  "sourceSha256": "0c9738ee771ad589a6fe5f18cca5e2b50c4e8916f7e93b67f04fc501a36f76da",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    {
+      "workflow": "Spec acquisition → cost → profit → cash → max offer",
+      "profit": 115000,
+      "cash": 355000
+    },
+    {
+      "workflow": "GC linked costs → four owner bills → override → relink",
+      "ownerBills": [
+        249900.00000000003,
+        255647.50000000003,
+        283340,
+        287340
+      ]
+    },
+    {
+      "workflow": "Lender linked budget → loan/cash/interest → permanent payment",
+      "loan": 272000,
+      "cash": 102440,
+      "payment": 1809.622786887376
+    },
+    {
+      "workflow": "LOI linked offer → names → leap-year dates → usable letter",
+      "price": 100000,
+      "earnest": 1500
+    },
+    {
+      "workflow": "Four-tool deal → Save → Reset → Load → Export → Reset → Import → Reload",
+      "filename": "third-pass-complete-journey.json"
+    }
+  ],
+  "passed": true
+}

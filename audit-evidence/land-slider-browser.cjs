@@ -3,7 +3,7 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'));
 const live = process.argv.includes('--live'), url = 'https://math.therichmain.com/';
-const output = process.env.LAND_SLIDER_QA_OUTPUT || '/tmp/mainmath-land-slider-50'; fs.mkdirSync(output, { recursive:true });
+const output = process.env.LAND_SLIDER_QA_OUTPUT || '/tmp/mainmath-no-profit-ceiling'; fs.mkdirSync(output, { recursive:true });
 const evidence = { time:new Date().toISOString(), live, sourceSha256:crypto.createHash('sha256').update(html).digest('hex'), errors:[], posts:[], checks:[], widths:[] };
 const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
 (async () => {
@@ -18,6 +18,8 @@ const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
     const page = await context.newPage(); page.on('pageerror', e => evidence.errors.push(e.message));
     const response = await page.goto(url, { waitUntil:'networkidle' }); assert.equal(response.status(), 200);
     if (live) assert.equal(crypto.createHash('sha256').update(await response.body()).digest('hex'), evidence.sourceSha256);
+    assert.equal(await page.locator('#profitLandDetails, #solveProfitLand, #solveProfitLandS, #solveIrrS, #targetInline, #budgetProfitLandDetails, #budgetProfitLand, #budgetProfitLandS, #budgetTarget').count(), 0, 'profit and annual-return ceiling controls are removed');
+    assert.doesNotMatch(await page.locator('body').textContent(), /Check the separate profit-based ceiling|Separate annual cash-return target/);
     const input = async (id, value) => { await page.locator('#' + id).fill(String(value)); await page.locator('#' + id).blur(); };
     const money = async id => num(await page.locator('#' + id).textContent());
     const mode = async value => page.locator('#segMode [data-mode="' + value + '"]').click();
@@ -70,6 +72,7 @@ const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
     await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copiedSlider = text; }; });
     await page.locator('#btnCopy').click(); const copied = await page.evaluate(() => window.copiedSlider);
     assert.ok(copied.includes('45%') && copied.includes('$340,875') && copied.includes('$151,500'), 'copied summary distinguishes selection and guideline');
+    assert.doesNotMatch(copied, /profit-based|ceiling|separate annual cash-return target/i, 'removed ceiling is absent from copied budget summary');
     const pending = page.waitForEvent('download'); await page.locator('#btnExport').click(); const download = await pending;
     const bytes = fs.readFileSync(await download.path()), exported = JSON.parse(bytes);
     assert.equal(exported.inputs.landBudgetPct, 45); assert.equal(exported.mode, 'budget');
@@ -92,12 +95,17 @@ const num = text => Number(String(text).replace(/[^0-9.+-]/g, ''));
       evidence.widths.push({ width, overflow:false, sliderWithinViewport:true });
     }
     await mode('quick'); await assertSelection(false, 45);
+    await page.locator('#btnCopy').click();
+    const detailedCopy = await page.evaluate(() => window.copiedSlider);
+    assert.doesNotMatch(detailedCopy, /profit-based|ceiling|separate annual cash-return target/i, 'removed ceiling is absent from copied detailed summary');
+    evidence.checks.push('Profit-based and annual-return ceiling sections, controls and summary text are absent; actual profit and land slider remain');
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('toast')).opacity === '0');
     await page.locator('#resultsCard > .solver').scrollIntoViewIfNeeded();
     await page.locator('#resultsCard > .solver').screenshot({ path:path.join(output, (live ? 'live-' : '') + 'quick-slider-panel-1440.png') });
     assert.deepEqual(evidence.errors, []); assert.deepEqual(evidence.posts, []); evidence.passed = true;
     evidence.visualBaseline = 'New slider screenshots produced for manual inspection; no automated visual baseline comparison.';
   } finally {
-    await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'land-slider-50-live.json' : 'land-slider-50-local.json'), JSON.stringify(evidence, null, 2) + '\n');
+    await browser.close(); fs.writeFileSync(path.join(__dirname, live ? 'profit-ceiling-removed-live.json' : 'profit-ceiling-removed-local.json'), JSON.stringify(evidence, null, 2) + '\n');
   }
   console.log(JSON.stringify(evidence, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });

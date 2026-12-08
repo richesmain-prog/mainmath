@@ -112,7 +112,7 @@ test('cost KPI includes the $30000 selling cost and copied summary reconciles bo
   } finally { p.dom.window.close(); }
 });
 
-test('primary land cap uses 20% of sale value while the optional profit solver stays independent', () => {
+test('land guide uses sale value independently of the retained Full Underwrite profit target', () => {
   // Hard 467,125 + 13,000 carry + 102,000 land/closing + 45,450 selling = 627,575 total.
   const p = page({ ...hand, buildableSqft:2525, buildCostPerSqft:185, salePerSqft:300, targetMarginPct:10 });
   const change = (id, value) => {
@@ -126,13 +126,14 @@ test('primary land cap uses 20% of sale value while the optional profit solver s
     for (const amount of ['$113,625', '$151,500']) assert.ok(p.get('solveLandS').textContent.includes(amount));
     assert.equal(p.get('purchasePrice').value, '100,000', 'actual lot below 15% is not raised to the range');
     assert.doesNotMatch(p.get('solveLandS').textContent, /must pay at least|too low|raise (?:your )?offer/i);
-    assert.equal(p.get('solveProfitLand').textContent, '$153,113'); // (757,500 × .84 − 480,125) / 1.02.
-    assert.equal(p.get('solveProfitLand').closest('details').open, false);
+    for (const id of ['profitLandDetails', 'budgetProfitLandDetails', 'solveProfitLand', 'budgetProfitLand',
+      'solveIrrS', 'targetInline', 'budgetTarget', 'targetIrrPct']) assert.equal(p.get(id), null, id + ' is removed');
     p.get('btnCopy').click();
-    for (const amount of ['$113,625', '$151,500', '$153,113']) assert.ok(p.window.copiedText.includes(amount));
+    for (const amount of ['$113,625', '$151,500']) assert.ok(p.window.copiedText.includes(amount));
     assert.match(p.window.copiedText, /20%/);
-    change('targetInline', 20);
-    assert.equal(p.get('solveProfitLand').textContent, '$78,848'); // (757,500 × .74 − 480,125) / 1.02.
+    assert.doesNotMatch(p.window.copiedText, /ceiling|\$153,113/i);
+    change('targetMarginPct', 20);
+    assert.equal(p.window._last.input.targetMarginPct, 20);
     assert.equal(p.get('solveLand').textContent, '$151,500');
     assert.equal(p.get('kProfit').textContent, '$129,925');
     change('buildCostPerSqft', 250); change('monthlyCarry', 2000);

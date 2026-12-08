@@ -17,13 +17,13 @@ The selection is shared across Quick Look, Full Underwrite and All-in Budget. It
 
 This is the owner's allocation rule. It is independent of project expenses, financing, selling costs and profit targets. Changing those assumptions cannot change the sale-based cap. Changing square footage or sale price does. A missing/zero sale price displays an input prompt instead of a usable cap.
 
-## Separate profit check
+## Profit stays based on the entered deal
 
-The former primary result solved for the land price that meets a profit-margin target after expenses. It remains available inside **Check the separate profit-based ceiling**. Use the lower eligible limit when applying both constraints. Neither result automatically changes the actual entered land price, budget, profit or offer letter.
+The optional profit-based lot ceiling and annual cash-return ceiling panels have been removed at the owner's request. Their controls and copied-summary text are also removed. The 0–50% land slider remains the lot-budget comparison in all three modes.
 
-In the reported example, the construction-only model's separate 10% margin ceiling remains $23,409.30. In All-in Budget, the separate 10% ceiling is $269,175, holding other budget costs fixed. Both modes show the same $151,500 sale-based cap. The owner's $185/sqft all-in project budget still produces $244,925 profit after 6% selling costs.
+Project profit still uses the actual entered costs and sale value. The owner's $185/sqft all-in project budget produces $244,925 profit after 6% selling costs. Quick Look and Full Underwrite still calculate cash needed and annualized cash return from their detailed funding schedules. Full Underwrite's target net margin still controls the actual deal verdict and sensitivity colors.
 
-Copied summaries, glossary, LOI land-to-value commentary and tutorial now distinguish the land allocation from the profit check. Tutorial screenshots show the new panel and its expanded profit check.
+The tutorial and screenshots show the land slider without the removed panels. Earlier release notes below describe the UI as it existed at those releases.
 
 ## Verification
 
