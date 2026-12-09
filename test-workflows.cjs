@@ -140,7 +140,11 @@ function boot(storage = {}) {
 
   click('btnReset');
   click('kDensity');
-  const numeric = [...doc.querySelectorAll('input[inputmode=decimal]')].filter(el => !el.closest('#combinedView'));
+  // Split controls are inactive in this legacy overall-LTC sweep. Their active input,
+  // unit, bound, cashflow and persistence paths are covered in test-funding-workflows.cjs.
+  const splitFundingInputs = new Set(['landDown', 'constructionFundPct', 'otherCostFundPct']);
+  const numeric = [...doc.querySelectorAll('input[inputmode=decimal]')]
+    .filter(el => !el.closest('#combinedView') && !splitFundingInputs.has(el.id));
   for (const el of numeric) {
     input(el.id, 1); assert.equal(Number(el.value.replaceAll(',', '')), 1, el.id + ' accepts a valid number');
     input(el.id, 'invalid'); assert.ok(Number.isFinite(Number(el.value.replaceAll(',', ''))), el.id + ' restores a usable number');

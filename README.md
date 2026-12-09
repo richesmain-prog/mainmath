@@ -9,6 +9,8 @@ It returns projected profit before income taxes, project cash, returns, a reconc
 
 New deals start with **Combined construction**: hard and soft construction costs entered together, per square foot or as a total. Quick Look supplies visible sample assumptions; Full Underwrite exposes holding/closing, the project timeline, financing, selling and partner terms. The cash estimate includes financing paid during the project; simple annual return is distinct from cash-flow IRR. [Formulas, reference comparison and verified example](COMBINED-WORKFLOW.md).
 
+Full Underwrite can fund land and construction separately within one loan: enter a land down payment in dollars or percent, then the percentages funded for construction and holding/carrying costs. The full land price still counts toward profit. A separate closing-cash estimate distinguishes the land acquisition from later project cash; combined budgets need the included acquisition-closing costs identified first. [Funding formulas and reconciliation](LAND-FUNDING.md).
+
 **Itemized construction** preserves the original construction-only engine and its separate soft costs, contingency and permits, monthly cash-flow schedule and estimated peak cash. Older saved deals keep that interpretation. Choose **All-in Budget** when your $/sqft already includes land and all project expenses except selling. That mode adds only selling costs and preserves the separate detailed inputs. Aggregate construction/project budgets require a cost breakdown before the separate GC and lender comparison tools can calculate reliably. [All-in budget scope](ALL-IN-BUDGET.md).
 
 Every figure is an estimate you control. Not lending, tax, legal, or investment advice.

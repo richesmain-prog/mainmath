@@ -18,7 +18,7 @@ Let land be P, construction C, sale S, demolition D, holding/closing H, loan L, 
 |---|---|---|
 | Holding and acquisition closing | H = 5% × (P + C) | Entered total; initial estimate uses the Quick formula |
 | Cost basis | B = P + C + D + H | Same |
-| Loan | L = 85% × B | L = LTC% × B, or zero with financing off |
+| Loan | L = 85% × B | Overall LTC: L = LTC% × B; allocation method: land funding + construction funding + holding/closing funding; zero with financing off |
 | Financing | F = 10% × L, including a 2% points allowance | Points% × L + L × annual rate% × months ÷ 12 |
 | Cost before selling | B + F | Same |
 | Selling | X = 6% × S | X = entered selling% × S |
@@ -33,6 +33,8 @@ Let land be P, construction C, sale S, demolition D, holding/closing H, loan L, 
 | My share of profit | Profit × my share% | Same |
 
 Loan principal is a funding source, not an extra project expense. Points are not charged twice in Quick Look. Loan-to-value is an informational ratio; this model has no hidden ARV cap. Full Underwrite assumes interest on the entire loan for the full timeline. This is conservative compared with a gradually drawn loan but does not model deposits, reimbursement delays or an interest reserve.
+
+Full Underwrite also supports **Land + construction funding**, with a dollar or percentage land down payment and independent construction and holding/closing funding percentages within one loan. Identifying the purchase-closing portion of the existing holding/closing budget enables a separate land-acquisition closing-cash estimate. The full land cost remains an expense; down payment is funding. [Detailed funding formulas and a reconciled example](LAND-FUNDING.md).
 
 Cash is a project-level estimate, not one partner's contribution and not an actual closing statement. Selling costs are deducted from sale proceeds. When net sale proceeds cannot repay the loan, the additional sale shortfall is included in total project cash and the return denominator. Profit share does not establish how partners contribute capital. Undefined returns must display as unavailable rather than a genuine 0%.
 
