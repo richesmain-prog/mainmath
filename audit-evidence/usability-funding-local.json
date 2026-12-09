@@ -1,0 +1,47 @@
+{
+  "time": "2026-12-09T00:13:15.594Z",
+  "live": false,
+  "sourceSha256": "29c69f5cefe43c750939eca6d167d0da08a6c448e965b7aff77de5aaf4e8f42b",
+  "errors": [],
+  "posts": [],
+  "checks": [
+    "Overall reference unchanged; split20k land down/80k land funding; profit57158/cash165001; included5000 closing allocation gives30548 closing/134453 later without changing profit or cash",
+    "Dollar/percent units preserve and scale correctly; down payment does not change zero-financing profit; construction funding0 keeps80k land loan; financing off clears all loans; Full settings survive Quick",
+    "Save/load/export/import/reload and copied summary preserve allocation, units, closing subset and total cash",
+    "Combined GC/lender scope guards and full-price LOI retained; Itemized allocation survives model switch, results printable; standalone lender/GC remain available; all-in profit244925 unchanged"
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "model": "combined",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "model": "combined",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "model": "combined",
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "model": "itemized",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "model": "itemized",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "model": "itemized",
+      "overflow": false
+    }
+  ],
+  "passed": true,
+  "visualBaseline": "Screenshots generated for manual review; no automated image baseline comparison."
+}
