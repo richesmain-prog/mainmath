@@ -372,6 +372,240 @@
 .combined-workflow .chero,.combined-workflow .how,.combined-workflow #specView>.flowh,.combined-workflow #specView>.flow,.combined-workflow #specView>.hero{display:none}.model-toolbar{margin:20px 0}.cb-cols>.card,.cb-cols>div>.card{margin-bottom:18px}.cb-unit{display:flex;gap:5px;margin:10px 0}.cb-unit .on{border-color:var(--gold);background:rgba(242,182,50,.14);color:var(--gold)}.cb-check{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:16px;font-weight:650}.cb-check input{width:20px;height:20px;accent-color:#f2b632}.cb-info p{color:#aaa;line-height:1.65}.cb-info summary{cursor:pointer;font-weight:700}#cbProfitShare{width:100%;accent-color:#f2b632}#cbProfitShareValue{float:right;color:#f2b632;font-weight:700}#cbSummary{line-height:1.7}.cb-cols .split{grid-template-columns:1fr 1fr}.cb-cols .row{gap:14px}.cb-cols .row .v{white-space:nowrap}#cbInputWarning:empty{display:none}.model-toolbar #segCostModel{margin-bottom:14px}.model-toolbar #dealName{max-width:720px}
 @media(max-width:600px){.hd{flex-wrap:wrap;gap:8px}.hd .spacer{display:none}.hd .sub{font-size:10px}.hd .btn{padding:7px 9px;font-size:11px}.cb-cols .two,.cb-cols .three{grid-template-columns:1fr}.cb-cols .split{grid-template-columns:1fr}.cb-cols .kpis{grid-template-columns:1fr 1fr}.cb-cols .kpi .v{font-size:23px}.cb-cols .row{font-size:13px}.cb-cols .row .v{font-size:14px}.model-toolbar{padding:16px}.cb-cols .card{padding:16px}}
 </style>
+<style id="uxStyles">
+/* Usability and responsive hierarchy overrides. */
+  :root{--panel:#141416;--panel2:#1B1B1E;--line:rgba(255,255,255,.12);--mut:#B0ADA7;--r:16px}
+  body{background:var(--bg);font-size:16px;line-height:1.55;padding-bottom:48px}
+  h1,h2,h3{ text-wrap:balance }
+  p,.hint,.note,.help{ text-wrap:pretty }
+  input,output,.v,.grand b,.dock-metric strong{font-variant-numeric:tabular-nums}
+  .wrap{max-width:1240px;padding-inline:24px}
+  header{background:var(--bg);backdrop-filter:none}
+  .hd{min-height:72px;gap:12px;padding:12px 24px}
+  .brand{font-size:20px}
+  .sub{font-size:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;font-size:14px;line-height:1.35;border-radius:10px}
+  .btn:hover{background:#242427;border-color:var(--mut)}
+  .btn.gold:hover{background:#F7C45B;border-color:#F7C45B}
+  button,input,select,textarea,summary,a{-webkit-tap-highlight-color:rgba(242,182,50,.12)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;box-shadow:none}
+  input:focus,select:focus,.gate input:focus{box-shadow:none;border-color:var(--gold)}
+  button:disabled,input:disabled,select:disabled{cursor:not-allowed;opacity:.6}
+  .hero,.how,.nextstep,.blk,.grand{background:var(--panel);box-shadow:none}
+  [data-c],#specView,#contractView,#lenderView,#loiView{--c:242,182,50}
+  .blk,.b-land,.b-house,.b-bank,.b-perm,.b-cost{--b:242,182,50}
+  .workspace-heading{margin:32px 0 24px;max-width:820px}
+  .workspace-heading h1{margin:0 0 8px;font-size:32px;line-height:1.2;font-weight:750}
+  .workspace-heading p{margin:0;color:var(--mut);font-size:16px;max-width:68ch}
+  #segTab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 24px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;scroll-margin-top:96px}
+  #segTab button,#segTab button:hover,#segTab button:active{--c:242,182,50;display:flex;flex-direction:row;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:10px 14px;gap:8px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);box-shadow:none;transform:none;transition:none;text-align:center;font-size:0}
+  #segTab button:hover{background:var(--panel2);color:var(--txt)}
+  #segTab button.on{background:rgba(242,182,50,.12);color:var(--gold);border-color:rgba(242,182,50,.3);box-shadow:none}
+  #segTab button b,#segTab .nav-title{display:block;color:inherit;font-size:15px;font-weight:700;margin:0;line-height:1.3}
+  #segTab .ti,#segTab .st{display:none}
+  #segTab button>span:last-child{font-size:0}
+  #segTab button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .card{padding:24px;border-radius:var(--r)}
+  .card h3{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 16px}
+  .card .hint,.hint,.cb-info p{font-size:13px;line-height:1.55;color:var(--mut)}
+  .card .hint{margin:8px 0 16px}
+  .card>.hint:last-child{margin-bottom:0}
+  .cols{gap:24px;margin-top:24px}
+  .cb-cols{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+  .cb-cols>.card,.cb-cols>div>.card{margin-bottom:24px}
+  .cb-inputs,.cb-results{min-width:0}
+  #cbResults{scroll-margin-top:96px}
+  .model-toolbar{margin:24px 0;padding:24px}
+  .toolbar-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin-bottom:16px}
+  .toolbar-grid>div{min-width:0}
+  .model-toolbar .toolbar-grid{margin-bottom:0;gap:16px}
+  #segMode{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #segMode [data-mode="budget"]{grid-column:auto!important;justify-content:center}
+  #segMode button{min-height:52px;padding:8px;font-size:13px}
+  #segMode button b,#segMode [data-mode="budget"] b{font-size:13px;margin:0}
+  .model-toolbar .ux-help{margin:12px 0 0}
+  .save-card{margin-top:24px}
+  #resultsCard,#budgetResults,#cbResults{scroll-margin-top:96px}
+  input,select,textarea,button,summary{scroll-margin-block:100px}
+  .toolbar-label{display:block;font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px}
+  .model-toolbar .seg,.model-toolbar #segCostModel{margin-bottom:0}
+  .model-toolbar #dealName{max-width:none}
+  .model-toolbar #costScope{margin-top:16px;max-width:100ch}
+  .deal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .deal-actions #btnReset{margin-left:auto;color:var(--mut)}
+  .seg{gap:8px;margin-bottom:20px}
+  .seg button{min-height:52px;padding:12px;color:var(--mut);font-size:13px;line-height:1.45;border-radius:10px}
+  .seg button b{font-size:15px;margin-bottom:3px}
+  .seg button:hover{border-color:#65615A}
+  .seg button.on{background:rgba(242,182,50,.1);border-color:rgba(242,182,50,.5)}
+  #segMode [data-mode="budget"]{min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;padding:9px 12px}
+  #segMode [data-mode="budget"] b{font-size:13px;margin:0}
+  .field{margin-bottom:20px;min-width:0}
+  .field label{font-size:14px;line-height:1.45;color:#D5D2CC;margin-bottom:8px;gap:6px 10px}
+  .field label .tag{font-size:12px}
+  input[type=number],input[type=text],input[type=date],select,.gate input{min-height:48px;padding:12px;font-size:16px;border-radius:10px;background:#0E0E11}
+  input[type=range]{min-height:44px;accent-color:var(--gold)}
+  .inp .pre,.inp .suf{font-size:14px}
+  .inp.has-pre input{padding-left:28px}
+  .inp.has-suf input{padding-right:48px}
+  .two,.three{gap:16px}
+  .two>*,.three>*{min-width:0}
+  .cb-unit{display:inline-flex;gap:4px;margin:0 0 12px;padding:3px;background:#0E0E11;border:1px solid var(--line);border-radius:10px}
+  .cb-unit .btn{background:transparent;min-width:74px;min-height:44px;padding:8px 12px;border:1px solid transparent;font-size:13px;border-radius:7px}
+  .cb-unit .btn.on{background:var(--panel2);border-color:var(--line);color:var(--gold)}
+  .cb-check{min-height:44px;gap:12px;margin:8px 0 16px;font-size:15px;line-height:1.45;cursor:pointer}
+  .cb-check input{flex:none;width:22px;height:22px;margin:0}
+  .switch{min-height:60px;padding:12px 14px;margin-bottom:16px}
+  .switch .t{font-size:15px}.switch .d{font-size:13px}
+  .tog,.tog::after{transition:none}
+  .note,.help,.warn{font-size:13px;line-height:1.55;padding:12px 14px;margin:0 0 16px}
+  .note{background:var(--panel2);border-color:var(--line);color:var(--mut)}
+  .kpis{gap:12px;margin:16px 0 0}
+  .kpi{padding:16px;background:var(--panel2);border-radius:12px;min-width:0}
+  .kpi .k{font-size:12px;line-height:1.4;color:var(--mut);text-transform:none}
+  .kpi .v{font-size:28px;line-height:1.2;font-weight:750;margin-top:8px;overflow-wrap:anywhere}
+  .kpi .s{font-size:12px;line-height:1.45;margin-top:8px;color:var(--mut)}
+  .deal-overview{border-color:rgba(242,182,50,.25)}
+  .pill{font-size:13px;font-weight:650;line-height:1.45;padding:8px 12px;border-radius:8px}
+  .row,.cb-cols .row{gap:16px;padding:11px 0;font-size:14px;line-height:1.5;border-bottom-color:var(--line)}
+  .row .l{min-width:0;color:#C9C6C0;overflow-wrap:anywhere}
+  .row .v{flex:none;font-size:14px}
+  .row.total{padding-top:14px;margin-top:8px}
+  .row.total .v{font-size:16px}
+  .mini{display:inline-block;font-size:12px;line-height:1.45}
+  .split{gap:12px;margin-top:16px}
+  .split .kpi .v{font-size:24px}
+  .solver{border-color:rgba(242,182,50,.25);background:var(--panel);padding:24px}
+  .solver .k{font-size:13px;line-height:1.5;text-transform:none}
+  .solver .v{font-size:32px;line-height:1.3;margin-top:8px}
+  .solver .s{font-size:13px;line-height:1.5}
+  .land-scale{margin:20px 0 16px;padding-top:16px}
+  .land-scale label{font-size:14px}
+  .land-scale .marks{font-size:12px;height:20px}
+  .land-scale output{font-size:20px}
+  .ux-help,.analysis-details{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .ux-help{margin:12px 0 16px;padding:0 14px}
+  .ux-help>summary,.analysis-details>summary,.cb-info>summary{min-height:48px;cursor:pointer;display:list-item;list-style-position:inside;font-size:14px;font-weight:650;color:var(--txt);padding:12px 0;line-height:1.5}
+  .ux-help>summary::marker,.analysis-details>summary::marker,.cb-info>summary::marker{color:var(--gold)}
+  .ux-help>p,.ux-help>.hint{font-size:13px;margin:0 0 14px;color:var(--mut)}
+  .combined-workflow .how[open]{display:block}
+  .how.ux-help{padding:4px 20px;margin:20px 0}
+  .how.ux-help[open]{padding-bottom:20px}
+  .how .step{font-size:13px}.how .step span{font-size:13px;line-height:1.5}
+  .how .step:hover{transform:none;box-shadow:none}
+  .how .sub2,.gloss div{font-size:13px}
+  .reset-notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px;border:1px solid rgba(242,182,50,.35);border-radius:10px;background:var(--panel2);font-size:14px}
+  .reset-notice p{margin:0;flex:1 1 220px}
+  .analysis-details.card{padding:4px 24px}
+  .analysis-details[open]{padding-bottom:20px}
+  .analysis-details>summary{padding-block:16px;font-size:16px}
+  .analysis-details .summary-note{font-size:13px;color:var(--mut);font-weight:400;margin-left:8px}
+  .cb-info{padding:4px 24px}
+  .cb-info p{margin:0 0 16px}
+  .accordion summary,.faq summary{min-height:44px;padding:10px 0;font-size:14px;line-height:1.5}
+  .blk{border-left-width:1px;padding:16px;margin-bottom:20px}
+  .blk .bt,details.blk>summary{font-size:16px;color:var(--txt)}
+  .blk .bs{font-size:13px;line-height:1.5}
+  .blk .bi{background:var(--panel2);font-size:17px;width:36px;height:36px}
+  .kc{border-top:1px solid var(--line)}.kc .k{color:var(--mut)}
+  .grand{padding:18px}.grand em{font-size:13px}
+  .flowh{font-size:13px;margin-top:24px}
+  .flow div{padding:14px;font-size:13px}.flow b{font-size:14px}
+  .nextstep{margin-top:24px;padding:20px;border-color:var(--line)}
+  .nextstep span{font-size:14px}
+  .chk{min-height:64px;padding:14px}
+  .chk b{font-size:14px}.chk span.d{font-size:13px;line-height:1.5}
+  .chk.on{border-color:rgba(242,182,50,.45);background:rgba(242,182,50,.06)}
+  .chk.on .bx{background:var(--gold);border-color:var(--gold)}
+  .chk:focus-visible{outline-color:var(--gold)}
+  .mgrid{gap:16px}.mgrid .row{font-size:13px}
+  .mgrid .kpi .s,.mgrid .kpi .v small{font-size:13px}
+  .letter{font-size:13px;line-height:1.65;padding:16px}
+  .foot{font-size:12px;line-height:1.6;margin-top:24px}
+  .sheet{padding:24px;max-height:calc(100dvh - 40px)}
+  .sheet h2{font-size:21px}.sheet p,.sheet li{font-size:14px}
+  .deal{padding:14px;gap:12px}.deal .n{font-size:15px}.deal .m{font-size:13px}
+  .gate{backdrop-filter:none}.gate .fine,.gate .err{font-size:12px}
+  .toast{transition:none;z-index:99}
+  .result-dock{display:none}
+  .result-dock[hidden]{display:none!important}
+  @media(max-width:1080px){
+    .cb-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .cb-cols .three{grid-template-columns:1fr 1fr}
+    .kpi .v{font-size:25px}
+  }
+  @media(max-width:920px){
+    body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+    .cols,.cb-cols{grid-template-columns:1fr}
+    .cb-cols .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .result-dock{position:fixed;display:flex;align-items:center;gap:16px;inset:auto 0 0;z-index:40;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:var(--panel);border-top:1px solid rgba(242,182,50,.25)}
+    .dock-metric{flex:1;min-width:0}
+    .dock-metric span,.dock-metric label{display:block;color:var(--mut);font-size:12px;line-height:1.4}
+    .dock-metric strong{display:block;font-size:21px;line-height:1.3;margin-top:4px;color:var(--txt);overflow-wrap:anywhere}
+    .dock-metric .neg{color:var(--red)}
+    .dock-jump{flex:none;min-height:44px;max-width:110px;padding:10px 12px;font-size:13px}
+    .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  }
+  @media(max-width:600px){
+    .wrap{padding-inline:16px}
+    .hd{min-height:68px;display:flex;flex-wrap:nowrap;gap:4px;padding:10px 16px}
+    .hd>div:first-child{flex:1;min-width:0}
+    .brand{font-size:19px}.hd .sub{font-size:10px;line-height:1.3;max-width:155px}
+    .hd .btn{font-size:12px;min-height:44px;padding:8px;white-space:nowrap}
+    .workspace-heading{margin:20px 0 16px}.workspace-heading h1{font-size:26px}.workspace-heading p{font-size:15px}
+    #segTab{gap:4px;padding:4px;margin:20px 0}
+    #segTab button{padding:10px 4px;min-height:44px}
+    #segTab button b,#segTab .nav-title{font-size:14px}
+    .card,.model-toolbar,.cb-cols .card{padding:20px}
+    .card h3{font-size:17px;margin-bottom:16px}
+    .cols{gap:20px;margin-top:20px}
+    .cb-cols>div>.card{margin-bottom:20px}
+    .toolbar-grid{grid-template-columns:1fr;gap:20px}
+    .model-toolbar{padding:16px}
+    .model-toolbar .toolbar-grid{gap:12px}
+    .model-toolbar .seg{margin-bottom:0}
+    .model-toolbar .ux-help{margin-top:8px}
+    .model-toolbar #analysisModeHint{margin:12px 0 0}
+    .toolbar-label{font-size:13px}
+    .seg button{padding:10px;font-size:12px}.seg button b{font-size:14px}
+    #segMode [data-mode="budget"]{display:block;font-size:12px}
+    #segMode [data-mode="budget"] b{display:block;margin-bottom:2px}
+    .deal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .deal-actions #btnSave{grid-column:1/-1}
+    .deal-actions #btnReset{margin-left:0}
+    .deal-actions .btn{font-size:13px;padding:10px 8px}
+    .cb-cols .two,.cb-cols .three{grid-template-columns:1fr;gap:0}
+    .cb-cols .split{grid-template-columns:1fr 1fr}
+    .cb-cols .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{padding:14px}.kpi .v,.cb-cols .kpi .v{font-size:23px}.kpi .k,.kpi .s{font-size:12px}
+    .cb-cols .row{font-size:13px;gap:12px}.cb-cols .row .v{font-size:14px}
+    .row.total .v{font-size:15px}
+    .solver .v{font-size:30px}
+    .land-scale label{font-size:13px}.land-scale .marks{font-size:11px}
+    .analysis-details.card,.cb-cols .analysis-details.card{padding:4px 20px}
+    .analysis-details[open],.cb-cols .analysis-details[open]{padding-bottom:16px}
+    .cb-cols .cb-info{padding:4px 20px}
+    .analysis-details .summary-note{display:block;margin:4px 0 0;font-size:12px}
+    .result-dock{gap:10px;padding-inline:16px}
+    .dock-metric strong{font-size:16px}.dock-metric span,.dock-metric label{font-size:11px}
+    .dock-jump{font-size:12px;padding:10px;max-width:90px}
+    .two,.three{gap:12px}.field label{font-size:13px}
+    .sheet{padding:20px}.deal{align-items:flex-start;flex-wrap:wrap}.deal>div:last-child{display:flex;gap:8px;width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+  @media print{
+    body{padding:0;background:#fff;color:#000}
+    .result-dock,.workspace-heading,.model-toolbar,.cb-inputs,.ux-help,.cb-info,#segTab,.reset-notice,.save-card{display:none!important}
+    .cb-results{display:block;width:100%}
+    .analysis-details.card,.analysis-details[open]{padding:12px;border-color:#ddd}
+    .analysis-details>summary{font-size:14px;padding:0 0 8px}
+    .analysis-details>summary::marker{content:""}
+    .cols,.cb-cols{display:block;margin:0}
+    .card,.cb-cols>div>.card{margin:0 0 12px;padding:12px}
+    .kpi .v{font-size:22px}.row{padding:6px 0}
+    .cb-results .solver input,.cb-results .land-scale .marks{display:none!important}
+  }
+</style>
 </head>
 <body>
 <pre id="agreementPrint" class="agreement-print"></pre>
@@ -383,15 +617,15 @@
       <div class="sub">deal math for builders · by Rich Main</div>
     </div>
     <div class="spacer"></div>
-    <button class="btn ghost" id="btnHow">How it works</button>
-    <button class="btn ghost" id="btnSaved">Saved</button>
+    <button class="btn ghost" id="btnHow">Help</button>
+    <button class="btn ghost" id="btnSaved">Saved deals</button>
     <button class="btn" id="btnPrint">Print</button>
   </div>
 </header>
 
 <main>
-<div class="wrap">
-  <section class="chero">
+<div class="wrap" id="helpWrap" hidden>
+  <section class="chero" hidden>
     <span class="eyebrow">Free tool · no account · by Rich Main</span>
     <h1>Know if a lot is worth building on <em>before you spend a dollar.</em></h1>
     <p>Type four numbers. You get the profit, the cash you need, and — the part most calculators skip —
@@ -403,9 +637,9 @@
     </div>
   </section>
 
-  <section class="how">
-    <h2>How it works</h2>
-    <p class="sub2">One deal, four steps. Start at step 1. Your numbers carry over to the next step, so you never type them twice.</p>
+  <details class="how ux-help" id="workflowHelp" hidden>
+    <summary>Using the four tools</summary>
+    <p class="sub2">Start with the deal calculator. Builder and loan comparisons need an itemized budget; your offer can use the lot price from any budget model.</p>
     <div class="steps">
       <button class="step" data-go="spec" data-c="spec"><div class="n">1</div><b>Is it a good deal?</b><span>Spec Build. Type four numbers and find out if the lot is worth it.</span><span class="go">Start here →</span></button>
       <button class="step" data-go="contract" data-c="contract"><div class="n">2</div><b>How do I pay my builder?</b><span>Hire a GC. Compare four ways to pay and see which costs least.</span><span class="go">Open →</span></button>
@@ -437,18 +671,19 @@
         <div><b>Earnest money</b> — a deposit that shows the seller you are serious.</div>
       </div>
     </details>
-  </section>
+  </details>
 </div>
 
 <div class="wrap">
 
-  <div class="seg" id="segTab" style="margin:14px 0 0">
+  <div class="seg" id="segTab" aria-label="Calculator tools">
     <button data-tab="spec" class="on"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span><em class="st">Step 1 · Spec Build</em><b>Is it a good deal?</b>Buy a lot, build a house, sell it.</span></button>
     <button data-tab="contract"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"/><path d="M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M10 8.3V5h4v3.3"/></svg></span><span><em class="st">Step 2 · Hire a GC</em><b>How do I pay my builder?</b>Four ways to pay. See which costs least.</span></button>
     <button data-tab="lender"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><span><em class="st">Step 3 · Lender Terms</em><b>What will my loan cost?</b>How much the bank lends, and what you bring.</span></button>
     <button data-tab="loi"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg></span><span><em class="st">Step 4 · LOI &amp; Due Diligence</em><b>How do I make my offer?</b>Write your offer letter. Check the land first.</span></button>
   </div>
 
+  <div class="workspace-heading"><h1 id="toolTitle">Deal calculator</h1><p id="toolIntro">Check your profit, cash requirements and lot budget.</p></div>
   <div class="printonly" id="printHead"></div>
   <div id="specView">
   <div class="flowh">How this step works</div>
@@ -473,27 +708,17 @@
   </div>
 
 <div class="card model-toolbar">
-<div class="seg" id="segCostModel" aria-label="Construction budget scope"><button data-cost-model="combined"><b>Combined construction</b>Hard + soft costs together</button><button data-cost-model="detailed"><b>Itemized construction</b>Hard costs + separate expenses</button></div>
-      <div class="seg" id="segMode">
-        <button data-mode="quick" class="on"><b>Quick Look</b>Four inputs, sample assumptions</button>
-        <button data-mode="full"><b>Full Underwrite</b>Change every number yourself</button>
-        <button data-mode="budget"><b>All-in Budget</b>My cost already includes the whole project</button>
-      </div>
-      <p class="hint" id="costScope">Quick Look and Full Underwrite use construction-only $/sqft. Already included land, design, permits and financing? Choose All-in Budget.</p>
-
-      <div class="field">
-        <label>Deal name <span class="tag">for saving</span></label>
-        <input type="text" id="dealName" placeholder="e.g. Via De Oro spec" />
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button class="btn gold" id="btnSave">Save deal</button>
-        <button class="btn" id="btnCopy">Copy summary</button>
-        <button class="btn" id="btnExport">Export file</button>
-        <button class="btn" id="btnImport">Import file</button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
-        <button class="btn ghost" id="btnReset">Reset</button>
-      </div></div>
+<div class="toolbar-grid"><div><span class="toolbar-label" id="budgetScopeLabel">Construction budget</span>
+<div class="seg" id="segCostModel" aria-label="Construction budget scope"><button data-cost-model="combined"><b>Combined</b>Hard + soft costs</button><button data-cost-model="detailed"><b>Itemized</b>Hard costs only</button></div>
+<details class="ux-help"><summary>Help me choose a budget</summary><p><b>Combined:</b> your construction quote includes hard and soft costs, permits, contingency and builder fees. Land, holding, financing and selling are added separately.</p><p><b>Itemized:</b> enter construction-only cost, then plans, permits, contingency and other expenses separately.</p><p><b>All-in Budget:</b> your total already includes land, construction, holding and financing. Only selling costs are added. Use this option below to avoid counting costs twice.</p><p class="hint" id="costScope"></p></details></div>
+<div><span class="toolbar-label">How much detail do you have?</span>
+      <div class="seg" id="segMode" aria-label="Analysis detail">
+        <button data-mode="quick" class="on"><b>Quick Look</b></button>
+        <button data-mode="full"><b>Full Underwrite</b></button>
+        <button data-mode="budget"><b>All-in Budget</b></button>
+      </div></div></div>
+      <p class="hint" id="analysisModeHint">Quick Look uses four inputs and sample assumptions. Switch to Full Underwrite to edit financing and expenses.</p>
+</div>
 <div id="combinedView" hidden></div>
   <div class="cols" id="detailedView">
 
@@ -652,7 +877,7 @@
     </div>
 
     <!-- ============ RESULTS ============ -->
-    <div class="card" id="resultsCard">
+    <div class="card" id="resultsCard" tabindex="-1" aria-label="Itemized deal results">
       <h3>2 · The numbers</h3>
       <p class="hint" id="modeHint">Quick look — sample assumptions behind the scenes.</p>
       <div class="warn" id="warnBox"></div>
@@ -709,7 +934,7 @@
         verify costs with bids, comps with sold data, and loan terms with a lender before you commit money.
       </div>
     </div>
-    <div class="card" id="budgetResults" hidden>
+    <div class="card" id="budgetResults" tabindex="-1" aria-label="All-in budget results" hidden>
       <h3>2 · Your all-in budget</h3>
       <p class="hint" id="budgetScope">Includes land, construction, design, permits, contingency, financing and carrying costs. Only selling costs are added. Confirm your budget covers all of these.</p>
       <div class="warn" id="budgetWarning"></div>
@@ -733,13 +958,15 @@
       <p class="note">Cash needed and annualized return require your cash contributions and timing. An all-in budget cannot determine those, or separate the GC's work from financing costs. Use Full Underwrite with a cost breakdown for those calculations.</p>
     </div>
   </div>
+  <section class="card save-card"><h3>Save and share this deal</h3><div class="field"><label for="dealName">Deal name <span class="tag">saved on this device</span></label><input type="text" id="dealName" placeholder="e.g. Via De Oro spec" /></div><div class="deal-actions"><button class="btn gold" id="btnSave">Save deal</button><button class="btn" id="btnCopy">Copy summary</button><button class="btn" id="btnExport">Export file</button><button class="btn" id="btnImport">Import file</button><input type="file" id="importFile" accept="application/json,.json" style="display:none" /><button class="btn ghost" id="btnReset">Reset</button></div><div class="reset-notice" id="resetNotice" hidden><span>Reset to the sample deal. Your saved deals are unchanged.</span><button class="btn" id="undoReset">Undo reset</button></div></section>
   <div class="nextstep"><button class="btn gold" data-go="contract">Next: How do I pay my builder? →</button><span id="specNextHint">Step 2 · Hire a GC. Your build cost carries over.</span></div>
   </div><!-- /specView -->
 
   <div class="card" id="budgetToolNotice" hidden>
-    <h3>A cost breakdown is needed for this step</h3>
+    <h3 id="budgetToolTitle">A cost breakdown is needed for this step</h3>
     <p id="budgetToolMessage">Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.</p>
-    <button class="btn gold" id="budgetToFull">Open Full Underwrite to enter the breakdown</button>
+    <button class="btn gold" id="budgetToCombinedFunding" hidden>Edit this deal’s financing</button>
+    <button class="btn" id="budgetToFull">Enter an itemized budget</button>
     <button class="btn" data-go="spec">Back to my deal</button>
   </div>
 
@@ -1216,6 +1443,7 @@
   </div>
 </div>
 
+<div class="result-dock" id="resultDock" aria-label="Current deal summary"><div class="dock-metric"><span>Project profit</span><strong id="dockProfit">—</strong></div><div class="dock-metric"><span>Project cash</span><strong id="dockCash">—</strong></div><button class="btn dock-jump" id="jumpResults">View results</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2118,6 +2346,44 @@
     clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
 
+  // Keep the mobile overview tied to the same whole-project result as the report.
+  function updateResultDock(){
+    var d=window._last;
+    $('resultDock').hidden=$('specView').hidden;
+    if(!d)return;
+    $('dockProfit').textContent=fmtM(d.r.profit);
+    $('dockProfit').className=d.r.profit<0?'neg':'pos';
+    $('dockCash').textContent=d.budget?'Not estimated':fmtM(d.r.peakEquity);
+  }
+  $('jumpResults').addEventListener('click',function(){
+    var target=$(mode==='budget'?'budgetResults':state.costModel==='combined'?'cbResults':'resultsCard');
+    target.scrollIntoView({block:'start'});target.focus({preventScroll:true});
+  });
+  var printDetails=null;
+  window.addEventListener('beforeprint',function(){
+    if(printDetails)return;
+    printDetails=[].map.call(document.querySelectorAll('.analysis-details'),function(el){var saved={el:el,open:el.open};el.open=true;return saved;});
+  });
+  window.addEventListener('afterprint',function(){
+    if(printDetails)printDetails.forEach(function(saved){saved.el.open=saved.open;});
+    printDetails=null;
+  });
+  var resetUndo=null;
+  function clearResetUndo(){resetUndo=null;$('resetNotice').hidden=true;}
+  document.addEventListener('input',clearResetUndo,true);
+  document.addEventListener('change',clearResetUndo,true);
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#segMode,#segCostModel,#cbType,#cbBuildUnit,#cbSaleUnit,#segType,.switch,.chk,#segLoan,.vchip,[data-template],[data-load],#cRelink,#cReset,#lRelink,#oRelink,#oClear,#budgetToFull'))clearResetUndo();
+  },true);
+  $('undoReset').addEventListener('click',function(){
+    if(!resetUndo)return;
+    var previous=resetUndo;clearResetUndo();state=E.normalize(previous.inputs);mode=previous.mode;
+    restoreTools(previous.tools);
+    try{localStorage.setItem('dmp_mode_v1',mode);}catch(e){}
+    [].forEach.call($('segMode').children,function(b){b.classList.toggle('on',b.dataset.mode===mode);});
+    syncType();writeForm();render();setTab('spec');$('btnReset').focus();toast('Your previous deal was restored');
+  });
+
   /* Combined construction workflow: a quote that already includes hard + soft costs. */
   var CBFIELDS = {cbPurchasePrice:'purchasePrice',cbSqft:'buildableSqft',cbDemoCost:'demoCost',cbTimeline:'timelineMonths',cbLtc:'ltcPct',cbRate:'ratePct',cbPoints:'pointsPct',cbSellingCostPct:'sellingCostPct'};
   function cbField(id,label,suffix,extra){
@@ -2145,7 +2411,7 @@
     $(fundingId(prefix,'LandDownUnit')).addEventListener('change',function(){var selected=this.value;state=readForm();var amount=state.landDownUnit==='dollars'?state.landDownDollars:state.purchasePrice*state.landDownPct/100;state.landDownDollars=amount;state.landDownPct=state.purchasePrice>0?amount/state.purchasePrice*100:0;state.landDownUnit=selected;writeForm();render();});
   }
   function buildCombinedView(){
-    $('combinedView').innerHTML = '<div class="cols cb-cols"><div>'+
+    $('combinedView').innerHTML = '<div class="cols cb-cols"><div class="cb-inputs">'+
       '<section class="card"><h3>1 · What are you building?</h3><div class="seg" id="cbType"><button data-type="lot"><b>Empty Lot</b>Ground-up build</button><button data-type="teardown"><b>Tear-Down</b>Demo + rebuild</button></div>'+
       '<div class="two">'+cbField('cbPurchasePrice','Lot / property purchase price')+cbField('cbSqft','Buildable home size','sqft')+'</div>'+
       '<div class="two"><div><div class="cb-unit" id="cbBuildUnit" aria-label="Construction budget units"><button class="btn" data-unit="sqft">Per sqft</button><button class="btn" data-unit="total">Total</button></div>'+cbField('cbBuildCost','Construction budget · hard + soft')+'</div><div><div class="cb-unit" id="cbSaleUnit" aria-label="Sale price units"><button class="btn" data-unit="sqft">Per sqft</button><button class="btn" data-unit="total">Total</button></div>'+cbField('cbSalePrice','Projected sale price')+'</div></div>'+
@@ -2157,14 +2423,14 @@
       '<section class="card cb-full"><h3>3 · What will it cost to sell?</h3>'+cbField('cbSellingCostPct','Selling costs · agent + seller closing','%')+'<p class="hint">Selling costs are charged once against the projected sale price.</p></section>'+
       '<section class="card"><h3>How is the profit split?</h3><label class="cb-check"><input type="checkbox" id="cbPartner" /> Partner on this deal</label><div id="cbProfitFields"><label for="cbProfitShare">My share of profit <output id="cbProfitShareValue">20%</output></label><input type="range" id="cbProfitShare" min="0" max="100" step="1" value="20" /><p class="hint">This divides projected profit or loss. It does not determine each person’s cash contribution. Cash and returns shown here are for the whole deal.</p></div></section>'+
       '<details class="card cb-info" id="cbInfo"><summary>How the numbers work</summary><p>Start with the land price, home size, combined construction quote and expected sale. The construction quote must already include the hard and soft costs, permits, contingency and applicable builder fees you expect to pay.</p><p>We add demolition when selected, holding and closing, financing, and selling. Profit equals sale price minus all of those costs, before income taxes.</p><p>Total project cash includes the equity gap, points and financing paid during the project, plus any shortfall at sale. It is a budget for the whole deal, not cash due at the acquisition closing. A reimbursement loan can require additional temporary cash.</p><p>Cash-on-cash = profit ÷ total project cash. In Full Underwrite, simple annual return = cash-on-cash × 12 ÷ months. It is not IRR and does not model the timing of individual cash contributions.</p></details></div>'+
-      '<div><section class="card"><div class="pill" id="cbVerdict"></div><div class="kpis" style="margin-top:18px">'+
-      '<div class="kpi"><div class="k">Cost before selling</div><div class="v" id="cbCostBeforeSelling"></div><div class="s">includes financing</div></div>'+
+      '<div class="cb-results" id="cbResults" tabindex="-1" aria-label="Combined deal results"><section class="card deal-overview"><h3>Your deal at a glance</h3><div class="pill" id="cbVerdict"></div><div class="kpis">'+
       '<div class="kpi"><div class="k">Projected net profit</div><div class="v" id="cbProfit"></div><div class="s">after entered costs, before income taxes</div></div>'+
       '<div class="kpi"><div class="k">Total project cash</div><div class="v" id="cbCash"></div><div class="s">whole deal, including financing cash</div></div>'+
+      '<div class="kpi"><div class="k">Cost before selling</div><div class="v" id="cbCostBeforeSelling"></div><div class="s">includes financing</div></div>'+
       '<div class="kpi"><div class="k" id="cbReturnLabel">Cash-on-cash</div><div class="v" id="cbReturn"></div><div class="s" id="cbReturnDetail"></div></div></div></section>'+
-      '<section class="card"><h3>Underwriting breakdown</h3><div id="cbBreakdown"></div></section>'+
-      '<section class="card"><h3>Land purchase and funding</h3><div id="cbFundingBreakdown"></div><p class="hint">Land down payment is only one part of the project cash. The remaining land price is repaid through the loan at sale. A separate land loan requires its own rate, payoff and refinance analysis.</p></section>'+
-      '<section class="card"><h3>Cash needed for the whole deal</h3><div id="cbCashBreakdown"></div><p class="hint">Equity + points alone omits financing cash during the project. Selling costs are paid from sale proceeds; any shortage to repay the loan is shown separately. Confirm draw and reimbursement requirements with your lender.</p></section>'+
+      '<details class="card analysis-details"><summary>Profit breakdown <span class="summary-note">Sale minus every cost</span></summary><div id="cbBreakdown"></div></details>'+
+      '<details class="card analysis-details" open><summary>Land purchase and funding</summary><div id="cbFundingBreakdown"></div><p class="hint">Land down payment is only one part of the project cash. The remaining land price is repaid through the loan at sale. A separate land loan requires its own rate, payoff and refinance analysis.</p></details>'+
+      '<details class="card analysis-details"><summary>Where your cash goes</summary><div id="cbCashBreakdown"></div><p class="hint">Equity + points alone omits financing cash during the project. Selling costs are paid from sale proceeds; any shortage to repay the loan is shown separately. Confirm draw and reimbursement requirements with your lender.</p></details>'+
       '<section class="card" id="cbPartnerResults"><h3>Profit split</h3><div class="split"><div class="kpi"><div class="k" id="cbPartnerProfitLabel"></div><div class="v" id="cbPartnerProfit"></div></div><div class="kpi gold"><div class="k" id="cbMyProfitLabel"></div><div class="v" id="cbMyProfit"></div></div></div></section>'+
       '<section class="card solver"><div class="k" id="cbLandLabel"></div><div class="v" id="cbLandValue"></div><div class="land-scale"><label for="cbLandSlider">Lot budget · % of finished sale <output id="cbLandPctValue">20%</output></label><input type="range" id="cbLandSlider" min="0" max="50" step="0.5" value="20" /><div class="marks"><span>0%</span><span>20% guideline</span><span>50% max</span></div></div><p class="hint" id="cbLandDetail"></p><p class="hint">The target range is 15–20% of sale. Higher percentages are comparisons above that guideline. This changes the comparison only; it does not change the entered lot price or guarantee profit.</p></section>'+
       '<section class="card"><p id="cbSummary"></p><p class="hint">A projection, not a verified property valuation. Replace sample budgets with complete bids, sold comps and lender terms.</p></section></div></div>';
@@ -2276,6 +2542,7 @@
     $('specNextHint').textContent='GC pricing needs a separate cost breakdown; your combined quote remains saved.';
     if($('printHead'))$('printHead').textContent='MainMath — '+($('dealName').value.trim()||'Deal')+' · Combined construction';
     window._last={input:r.inputs,combined:r,r:{inputs:r.inputs,lines:{arv:r.arv},profit:r.profit,margin:r.margin,peakEquity:r.totalProjectCash,score:{points:null}}};
+    updateResultDock();
     renderLoi(); paintPressed();
     try{localStorage.setItem('dmp_last_v1',JSON.stringify(E.normalize(state)));}catch(e){}
   }
@@ -2286,7 +2553,11 @@
   });
   bindFundingForm('cb');bindFundingForm('');
   ['cbUseLoan','cbPartner','cbProfitShare'].forEach(function(id){$(id).addEventListener('input',function(){readCombinedForm();syncVisibility();render();});});
-  $('btnHow').addEventListener('click',function(){if(state.costModel==='combined'&&mode!=='budget'){setTab('spec');$('cbInfo').open=true;$('cbInfo').scrollIntoView({behavior:'smooth',block:'start'});$('cbInfo').querySelector('summary').focus();}else{document.querySelector('.how').scrollIntoView({behavior:'smooth',block:'start'});}});
+  $('btnHow').addEventListener('click',function(){
+    var help=state.costModel==='combined'&&mode!=='budget'&&!$('specView').hidden?$('cbInfo'):$('workflowHelp');
+    if(help.id==='workflowHelp')$('helpWrap').hidden=false;
+    help.hidden=false;help.open=true;help.scrollIntoView({block:'start'});help.querySelector('summary').focus({preventScroll:true});
+  });
   $('cbLandSlider').addEventListener('input',function(){state.landBudgetPct=Number(this.value);render();});
   [['cbBuildUnit','buildUnit','constructionCostPerSqft','constructionTotal'],['cbSaleUnit','saleUnit','salePerSqft','saleTotal']].forEach(function(pair){
     $(pair[0]).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state=readCombinedForm();if(state.buildableSqft<=0){toast('Enter a home size greater than zero before switching units.');return;}var unit=b.dataset.unit;if(unit!==state[pair[1]]){if(unit==='total')state[pair[3]]=state[pair[2]]*state.buildableSqft;else state[pair[2]]=state[pair[3]]/state.buildableSqft;state[pair[1]]=unit;}writeForm();render();});
@@ -2325,6 +2596,8 @@
 
   function syncVisibility(){
     var full = mode === 'full', budget = mode === 'budget', combined = state.costModel === 'combined' && !budget;
+    $('budgetScopeLabel').textContent=budget?'All-in budget covers the whole project':'Construction budget';
+    $('analysisModeHint').textContent=budget?'Land, construction, holding and financing are already included. Only selling costs are added.':full?'Edit your costs, financing and timeline below. Results update as you type.':'Four inputs and sample assumptions. Use Full Underwrite to edit financing and expenses.';
     document.body.classList.toggle('combined-workflow', combined);
     $('combinedView').hidden = !combined; $('detailedView').hidden = combined;
     [].forEach.call($('segCostModel').children, function(b){ b.classList.toggle('on', b.dataset.costModel === state.costModel); b.setAttribute('aria-pressed', b.classList.contains('on')); });
@@ -2416,6 +2689,7 @@
     if ($('printHead')) $('printHead').textContent = 'MainMath — ' + ($('dealName').value.trim() || 'Deal') + ' · All-in budget';
     window._last = { input:input, budget:b,
       r:{ inputs:input, lines:{ arv:b.revenue }, profit:b.profit, margin:b.margin, peakEquity:null, score:{ points:null } } };
+    updateResultDock();
     renderLoi();
     paintPressed();
     try { var snap = E.normalize(state); snap._name = $('dealName').value.trim(); localStorage.setItem('dmp_last_v1', JSON.stringify(snap)); } catch(e){}
@@ -2584,6 +2858,7 @@
     $('schedule').innerHTML = sch;
 
     window._last = { input: calcInput, r: r };
+    updateResultDock();
     renderContract();   // the other tabs feed off these numbers
     renderLender();
     renderLoi();
@@ -2857,11 +3132,13 @@
   });
   $('btnPrint').addEventListener('click', function(){ clearAgreementPrint(); window.print(); });
   $('btnReset').addEventListener('click', function(){
+    resetUndo=JSON.parse(JSON.stringify({inputs:readForm(),mode:mode,tools:toolState()}));
     state = E.normalize(E.COMBINED_DEFAULTS); mode = 'quick'; try { localStorage.setItem('dmp_mode_v1','quick'); } catch(e){}
     restoreTools();
     [].forEach.call($('segMode').children, function(c){ c.classList.toggle('on', c.dataset.mode === 'quick'); });
     [].forEach.call($('segType').children, function(c){ c.classList.toggle('on', c.dataset.type === 'lot'); });
     writeForm(); render(); setTab('spec'); toast('Reset to the sample deal');
+    $('resetNotice').hidden=false;
   });
 
   function summaryText(){
@@ -3503,15 +3780,35 @@
   }
 
   var VIEWS = { spec: 'specView', contract: 'contractView', lender: 'lenderView', loi: 'loiView' };
+  var TOOL_COPY={
+    spec:['Deal','Deal calculator','Check your profit, cash requirements and lot budget.'],
+    contract:['Builder','Builder pricing & agreements','Compare payment structures and prepare an agreement template from an itemized construction budget.'],
+    lender:['Loan','Loan calculator','Compare a lender’s terms, cash requirements and repayment using an itemized cost breakdown.'],
+    loi:['Offer','Offer letter & due diligence','Prepare your proposed purchase terms and track the checks to complete before buying the land.']
+  };
+  [].forEach.call($('segTab').children,function(b){b.innerHTML='<b class="nav-title">'+TOOL_COPY[b.dataset.tab][0]+'</b>';b.setAttribute('title',TOOL_COPY[b.dataset.tab][1]);});
+  [].forEach.call(document.querySelectorAll('#specView>.flowh,#specView>.flow,#specView>.hero'),function(el){el.hidden=true;});
+  ['contractView','lenderView','loiView'].forEach(function(id){
+    var view=$(id),flow=view.querySelector('.flow'),heading=view.querySelector('.flowh');
+    if(!flow)return;
+    var details=document.createElement('details');details.className='ux-help workflow-steps';
+    var summary=document.createElement('summary');summary.textContent='How this tool works';details.appendChild(summary);
+    view.insertBefore(details,flow);details.appendChild(flow);if(heading)heading.hidden=true;
+  });
   function setTab(t){
     if (!VIEWS[t]) t = 'spec';
     var needsBreakdown = (mode === 'budget' || state.costModel === 'combined') && (t === 'contract' || t === 'lender');
-    $('budgetToolMessage').textContent = state.costModel === 'combined' && mode !== 'budget' ? 'Your combined construction quote includes hard and soft costs together. GC pricing needs the underlying job cost and fee separated so the fee is not added twice. The standalone lender tool uses an itemized cost basis; use the loan settings in Combined construction → Full Underwrite for this deal, or enter a separate breakdown here. Your combined quote and settings remain saved.' : 'Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.';
+    var combinedLoan=state.costModel==='combined'&&mode!=='budget'&&t==='lender';
+    $('budgetToCombinedFunding').hidden=!combinedLoan;
+    $('budgetToolTitle').textContent=combinedLoan?'Your deal’s financing is in Full Underwrite':'Start with an itemized cost breakdown';
+    $('budgetToolMessage').textContent = combinedLoan ? 'Edit the land down payment, construction funding, interest and points directly in your current deal. For a separate lender comparison here, enter an itemized budget first. Your combined quote remains saved.' : state.costModel==='combined'&&mode!=='budget' ? 'Your construction quote already combines hard and soft costs. To compare builder fees without counting them twice, enter the underlying job cost and fee separately. Your combined quote remains saved.' : 'Your all-in budget already includes land, construction, holding and financing. Separate those costs before pricing a builder or comparing a loan. Your all-in budget remains saved.';
     $('budgetToolNotice').hidden = !needsBreakdown;
     $('lenderFundingNotice').hidden=state.fundingMode!=='split';
     Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = needsBreakdown || k !== t; });
     if (t === 'contract' && !needsBreakdown) renderContract(); // refresh the project name after editing or saving in Spec Build
     [].forEach.call($('segTab').children, function(c){ c.classList.toggle('on', c.dataset.tab === t); });
+    $('toolTitle').textContent=TOOL_COPY[t][1];$('toolIntro').textContent=TOOL_COPY[t][2];
+    updateResultDock();
     try { localStorage.setItem('mm_tab_v1', t); } catch(e){}
     paintPressed();
     Object.keys(WON).forEach(function(k){ var w = WON[k]; if (booted && w.tab === t && w.s === 'pending') party(w); });
@@ -3522,7 +3819,11 @@
   $('budgetToFull').addEventListener('click', function(){
     readForm(); state.costModel = 'detailed'; writeForm(); setMode('full'); setTab('spec');
     $('buildCostPerSqft').focus();
-    toast('Enter construction-only cost and each separate expense. Your all-in budget is saved.');
+    toast('Enter construction-only cost and separate expenses. Your previous budget is saved.');
+  });
+  $('budgetToCombinedFunding').addEventListener('click',function(){
+    clearResetUndo();
+    setMode('full');setTab('spec');$(state.useLoan?'cbFundingMode':'cbUseLoan').focus();
   });
   // workflow map and next-step buttons: open that step and bring the tabs into view
   [].forEach.call(document.querySelectorAll('[data-go]'), function(b){

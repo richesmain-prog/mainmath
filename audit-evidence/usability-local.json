@@ -1,0 +1,240 @@
+{
+  "time": "2026-12-09T00:12:59.526Z",
+  "live": false,
+  "sourceSha256": "29c69f5cefe43c750939eca6d167d0da08a6c448e965b7aff77de5aaf4e8f42b",
+  "errors": [],
+  "blockedWrites": [],
+  "checks": [
+    "Mobile results jump focuses cbResults and places it below the sticky header",
+    "Mobile summary uses current whole-project profit/cash and updates after editing sale price",
+    "Native details respond to Enter/Space; print expands all analysis details and restores prior state",
+    "Combined Loan guard opens visible global Help; financing shortcut preserves combined quote/funding and focuses the funding method or disabled-loan toggle",
+    "Reset is reversible including deal name, mode, quote and funding; later edits dismiss stale undo",
+    "Mobile results jump focuses resultsCard and places it below the sticky header",
+    "Mobile results jump focuses budgetResults and places it below the sticky header",
+    "All-in cash says Not estimated; all four tools and all three budget workflows fit 375/768/1440px without horizontal overflow"
+  ],
+  "viewports": [
+    {
+      "name": "combined-quick",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 809.53125
+    },
+    {
+      "name": "combined-quick",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 729.84375
+    },
+    {
+      "name": "combined-quick",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Deal calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 729.84375
+    },
+    {
+      "name": "combined-full",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 809.53125
+    },
+    {
+      "name": "combined-full",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 729.84375
+    },
+    {
+      "name": "combined-full",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Deal calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 729.84375
+    },
+    {
+      "name": "combined-contract",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Builder pricing & agreements",
+      "dockVisible": false
+    },
+    {
+      "name": "combined-lender",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Loan calculator",
+      "dockVisible": false
+    },
+    {
+      "name": "combined-loi",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Offer letter & due diligence",
+      "dockVisible": false,
+      "firstVisibleInput": 642.40625
+    },
+    {
+      "name": "itemized-spec",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 953.25
+    },
+    {
+      "name": "itemized-contract",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Builder pricing & agreements",
+      "dockVisible": false,
+      "firstVisibleInput": 862.9375
+    },
+    {
+      "name": "itemized-lender",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Loan calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 887.65625
+    },
+    {
+      "name": "itemized-loi",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Offer letter & due diligence",
+      "dockVisible": false,
+      "firstVisibleInput": 642.40625
+    },
+    {
+      "name": "itemized-spec",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 829.28125
+    },
+    {
+      "name": "itemized-contract",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Builder pricing & agreements",
+      "dockVisible": false,
+      "firstVisibleInput": 688.03125
+    },
+    {
+      "name": "itemized-lender",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Loan calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 799.578125
+    },
+    {
+      "name": "itemized-loi",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Offer letter & due diligence",
+      "dockVisible": false,
+      "firstVisibleInput": 625.890625
+    },
+    {
+      "name": "itemized-spec",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Deal calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 849.421875
+    },
+    {
+      "name": "itemized-contract",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Builder pricing & agreements",
+      "dockVisible": false,
+      "firstVisibleInput": 728.3125
+    },
+    {
+      "name": "itemized-lender",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Loan calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 819.71875
+    },
+    {
+      "name": "itemized-loi",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Offer letter & due diligence",
+      "dockVisible": false,
+      "firstVisibleInput": 625.890625
+    },
+    {
+      "name": "all-in",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 784.734375
+    },
+    {
+      "name": "all-in",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": "Deal calculator",
+      "dockVisible": true,
+      "firstVisibleInput": 674.78125
+    },
+    {
+      "name": "all-in",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "heading": "Deal calculator",
+      "dockVisible": false,
+      "firstVisibleInput": 691.234375
+    }
+  ],
+  "screenshots": [
+    "/tmp/mainmath-usability/combined-quick-375.png",
+    "/tmp/mainmath-usability/combined-quick-768.png",
+    "/tmp/mainmath-usability/combined-quick-1440.png",
+    "/tmp/mainmath-usability/combined-results-375.png",
+    "/tmp/mainmath-usability/combined-full-375.png",
+    "/tmp/mainmath-usability/combined-full-768.png",
+    "/tmp/mainmath-usability/combined-full-1440.png",
+    "/tmp/mainmath-usability/combined-save-375.png",
+    "/tmp/mainmath-usability/combined-contract-375.png",
+    "/tmp/mainmath-usability/combined-lender-375.png",
+    "/tmp/mainmath-usability/combined-loi-375.png",
+    "/tmp/mainmath-usability/itemized-spec-375.png",
+    "/tmp/mainmath-usability/itemized-contract-375.png",
+    "/tmp/mainmath-usability/itemized-lender-375.png",
+    "/tmp/mainmath-usability/itemized-loi-375.png",
+    "/tmp/mainmath-usability/itemized-spec-768.png",
+    "/tmp/mainmath-usability/itemized-contract-768.png",
+    "/tmp/mainmath-usability/itemized-lender-768.png",
+    "/tmp/mainmath-usability/itemized-loi-768.png",
+    "/tmp/mainmath-usability/itemized-spec-1440.png",
+    "/tmp/mainmath-usability/itemized-contract-1440.png",
+    "/tmp/mainmath-usability/itemized-lender-1440.png",
+    "/tmp/mainmath-usability/itemized-loi-1440.png",
+    "/tmp/mainmath-usability/all-in-results-375.png",
+    "/tmp/mainmath-usability/all-in-375.png",
+    "/tmp/mainmath-usability/all-in-768.png",
+    "/tmp/mainmath-usability/all-in-1440.png"
+  ],
+  "passed": true,
+  "visualBaseline": "Representative screenshots saved for manual review; no automated visual-baseline comparison."
+}
