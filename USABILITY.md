@@ -32,3 +32,9 @@ node audit-evidence/funding-browser.cjs
 ```
 
 The harnesses accept `PLAYWRIGHT_MODULE` and `CHROME_EXECUTABLE` environment variables. They use isolated browser storage and block outbound POST requests.
+
+## Published verification
+
+Published to https://math.therichmain.com/ through [PR 16](https://github.com/richesmain-prog/mainmath/pull/16), merge `a5b1bd69e287e7af5efb5de118cdfc05255bdca8`. GitHub regression run `48194270352` and Pages deployment `48194269535` succeeded.
+
+On December 8, 2026 (Phoenix), both live native Chrome harnesses passed and the canonical URL returned HTTP 200 with the tested HTML SHA-256 `29c69f5cefe43c750939eca6d167d0da08a6c448e965b7aff77de5aaf4e8f42b`. Live evidence: `audit-evidence/usability-live.json` and `audit-evidence/usability-funding-live.json`. The final automated suite passed 215 test groups and the 60-field workflow checks.
