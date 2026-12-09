@@ -592,6 +592,7 @@
             <div class="tog"></div>
           </div>
           <div class="adv" id="advB">
+            <div id="itemizedFundingControls"></div>
             <div class="three">
               <div class="field">
                 <label>Loan to cost</label>
@@ -681,6 +682,7 @@
         <div class="bh"><span class="bi" aria-hidden="true">🧾</span><span style="flex:1"><span class="bt">Where the money goes</span><span class="bs">Every dollar of the sale price, and where it ends up.</span></span></div>
         <div id="moneyBar"></div>
         <div id="breakdown"></div>
+        <h3>Land funding and closing cash</h3><div id="fundingBreakdown"></div>
       </div>
 
       <div class="split" id="partnerBox">
@@ -872,6 +874,7 @@
 
   <!-- ============ LENDER TERMS ============ -->
   <div id="lenderView" hidden>
+  <p class="note" id="lenderFundingNotice" hidden>This comparison uses its own loan-to-cost, loan-to-value, land advance, construction holdback and interest terms. It does not inherit the Spec Build land and construction funding percentages. Match these terms to your lender quote before comparing the cash amounts.</p>
   <div class="flowh">How this step works</div>
   <div class="flow">
     <div><b><i>1</i>Pick the loan</b>Build and sell, or a loan that turns into a mortgage.</div>
@@ -1247,6 +1250,9 @@
     sellMonths: 2,              // months of carrying AFTER completion, before close
     monthlyCarry: 1200,         // taxes + insurance + utilities, per month
     useLoan: true,
+    fundingMode: 'overall',    // one facility: overall LTC or explicit cost allocations
+    fundingConfigured: false, landDownUnit: 'pct', landDownPct: 20, landDownDollars: 0,
+    constructionFundPct: 80, otherCostFundPct: 80, purchaseClosingCosts: null,
     ltcPct: 80,                 // loan-to-cost on eligible basis
     maxLtvPct: 72,              // hard cap: loan / ARV
     ratePct: 10.5,
@@ -1327,6 +1333,13 @@
     i.saleTotal = clamp(num(i.saleTotal === undefined ? i.salePerSqft * i.buildableSqft : i.saleTotal), 0, 1e13);
     i.holdingCosts = !raw || raw.holdingCosts === undefined || raw.holdingCosts === null || raw.holdingCosts === '' ? null : clamp(num(raw.holdingCosts), 0, 1e10);
     i.timelineMonths = clamp(Math.round(num(i.timelineMonths === undefined ? 14 : i.timelineMonths)), 0, 84);
+    i.fundingMode = i.fundingMode === 'split' ? 'split' : 'overall';
+    i.fundingConfigured = !!i.fundingConfigured || i.fundingMode === 'split';
+    i.landDownUnit = i.landDownUnit === 'dollars' ? 'dollars' : 'pct';
+    ['landDownPct','constructionFundPct','otherCostFundPct'].forEach(function(k){i[k]=clamp(num(i[k]),0,100);});
+    i.landDownDollars = clamp(num(i.landDownDollars),0,i.purchasePrice);
+    i.purchaseClosingCosts = !raw || raw.purchaseClosingCosts === undefined || raw.purchaseClosingCosts === null || raw.purchaseClosingCosts === '' ? null : clamp(num(raw.purchaseClosingCosts),0,1e10);
+    if(i.costModel==='combined'&&i.purchaseClosingCosts!==null){var combinedBuild=i.buildUnit==='total'?i.constructionTotal:i.constructionCostPerSqft*i.buildableSqft;var combinedHolding=i.holdingCosts===null?(i.purchasePrice+combinedBuild)*.05:i.holdingCosts;i.purchaseClosingCosts=Math.min(i.purchaseClosingCosts,combinedHolding);}
     return i;
   }
 
@@ -1395,6 +1408,25 @@
     return { points: s, grade: grade };
   }
 
+  // Cost remains an expense regardless of whether cash or the lender pays it.
+  // All allocations are advances under one facility, with one rate and points charge.
+  function funding(raw, costs) {
+    var i=normalize(raw), c=costs||{};
+    var land=Math.max(0,num(c.land)), construction=Math.max(0,num(c.construction)), other=Math.max(0,num(c.other));
+    var down=i.landDownUnit==='dollars'?clamp(i.landDownDollars,0,land):land*i.landDownPct/100;
+    var split=i.fundingMode==='split', ltc=i.ltcPct/100;
+    var requestedLand=split?land-down:land*ltc;
+    var requestedConstruction=construction*(split?i.constructionFundPct/100:ltc);
+    var requestedOther=other*(split?i.otherCostFundPct/100:ltc);
+    var requested=requestedLand+requestedConstruction+requestedOther;
+    var limit=c.maxLoan===undefined||c.maxLoan===null?requested:Math.max(0,num(c.maxLoan));
+    var loan=i.useLoan?Math.min(requested,limit):0, scale=requested>0?loan/requested:0;
+    var landLoan=requestedLand*scale, constructionLoan=requestedConstruction*scale, otherLoan=requestedOther*scale;
+    return {requestedLoan:requested,loan:loan,fundingShortfall:i.useLoan?Math.max(0,requested-loan):0,scale:scale,
+      landLoan:landLoan,constructionLoan:constructionLoan,otherLoan:otherLoan,
+      landDownPayment:land-landLoan,requestedLandDownPayment:split?down:land-requestedLand};
+  }
+
   /* ---------- core model (no solvers inside, so they can call it) ---------- */
   function core(i) {
     var sqft = i.buildableSqft;
@@ -1409,12 +1441,16 @@
     var months = i.buildMonths + i.sellMonths;
     var carryTotal = i.monthlyCarry * (months + 1);      // closing month + every month held
 
-    var basis = i.purchasePrice + demo + hard + soft + contingency + i.permitFees +
-                (i.includeCarryInBasis ? carryTotal : 0);
+    var splitFunding = i.fundingMode === 'split';
+    var eligibleCarry = splitFunding || i.includeCarryInBasis ? carryTotal : 0;
+    var basis = i.purchasePrice + demo + hard + soft + contingency + i.permitFees + eligibleCarry;
+    if(splitFunding)basis=i.purchasePrice+(buildTotal+demo)+eligibleCarry;
     var byLtc = basis * (i.ltcPct / 100);
     var byLtv = arv * (i.maxLtvPct / 100);
     var loan = i.useLoan ? Math.max(0, Math.min(byLtc, byLtv)) : 0;
-    var binding = !i.useLoan ? 'cash' : (byLtv < byLtc ? 'ltv' : 'ltc');
+    var fundingResult = funding(i,{land:i.purchasePrice,construction:buildTotal+demo,other:eligibleCarry,maxLoan:Math.min(byLtc,byLtv)});
+    if(splitFunding) loan=fundingResult.loan;
+    var binding = !i.useLoan ? 'cash' : (splitFunding && fundingResult.requestedLoan < Math.min(byLtc,byLtv) ? 'allocation' : byLtv < byLtc ? 'ltv' : 'ltc');
     var points = loan * i.pointsPct / 100;
     var fee = (i.useLoan && loan > 0) ? i.lenderFee : 0;  // no loan, no lender fee
 
@@ -1423,7 +1459,20 @@
       t0Draw = Math.min(loan, i.ltcPct / 100 * (i.purchasePrice + demo));
       // A fully funded build has no equity gap; avoid subtraction residue creating a fictitious investment.
       drawPerMonth = (loan === basis ? buildTotal + (i.includeCarryInBasis ? carryTotal : 0) : loan - t0Draw) / i.buildMonths;
+      if(splitFunding){
+        var buildAdvancePct=i.constructionFundPct/100*fundingResult.scale;
+        t0Draw=fundingResult.landLoan+demo*buildAdvancePct;
+        // Calculate from the funded build, not loan minus land: subtraction residue can invent equity.
+        drawPerMonth=(buildTotal*buildAdvancePct+fundingResult.otherLoan)/i.buildMonths;
+      }
       bal = t0Draw;
+    }
+    if(!splitFunding){
+      var upfrontCost=i.purchasePrice+demo, laterCost=buildTotal+eligibleCarry;
+      fundingResult.landLoan=upfrontCost>0?t0Draw*i.purchasePrice/upfrontCost:0;
+      fundingResult.otherLoan=laterCost>0?(loan-t0Draw)*eligibleCarry/laterCost:0;
+      fundingResult.constructionLoan=loan-fundingResult.landLoan-fundingResult.otherLoan;
+      fundingResult.landDownPayment=i.purchasePrice-fundingResult.landLoan;
     }
     var constructionPerMonth = buildTotal / i.buildMonths;
 
@@ -1455,7 +1504,7 @@
       running += opFlows[x];
       if (running < peak) peak = running;
     }
-    var peakEquity = -peak;
+    var peakEquity = Math.max(0, -peak);
 
     var flows = opFlows.slice();
     var saleProceeds = arv - sellCosts - loan;
@@ -1499,6 +1548,8 @@
                points: points, fee: fee, interestTotal: interestTotal },
       loan: loan, loanBasis: basis, bindingCap: binding, loanToArv: arv > 0 ? loan / arv * 100 : null,
       t0Draw: t0Draw, drawPerMonth: drawPerMonth, interestByMonth: interestByMonth,
+      funding:fundingResult, landDownPayment:fundingResult.landDownPayment, landLoan:fundingResult.landLoan,
+      constructionLoan:fundingResult.constructionLoan,otherLoan:fundingResult.otherLoan, closingMonthCash:-opFlows[0],
       flows: flows, opFlows: opFlows, cumulative: cumulative,
       months: months, buildMonths: i.buildMonths, sellMonths: i.sellMonths,
       allInCost: allInCost, totalCost: totalCost, profit: profit, margin: margin,
@@ -1846,15 +1897,27 @@
     var useLoan = quick ? true : i.useLoan;
     var ltc = quick ? 85 : i.ltcPct, rate = quick ? null : i.ratePct, pointsPct = quick ? 2 : i.pointsPct;
     var sellingPct = quick ? 6 : i.sellingCostPct;
-    var loan = useLoan ? base * ltc / 100 : 0;
+    var fundingResult=funding(Object.assign({},i,{useLoan:useLoan,ltcPct:ltc,fundingMode:quick?'overall':i.fundingMode}),{land:i.purchasePrice,construction:construction+demo,other:holding});
+    var loan = fundingResult.loan;
     var points = loan * pointsPct / 100;
     var interest = quick ? loan * .08 : loan * rate / 100 * i.timelineMonths / 12;
     var finance = points + interest;
     var preSale = base + finance, selling = arv * sellingPct / 100;
-    var total = preSale + selling, profit = arv - total, cashBeforeSale = preSale - loan;
+    // Sum unfunded cost components directly: subtracting large budget and loan totals
+    // can invent tiny equity and an enormous return on a fully funded decimal budget.
+    var constructionCash=construction+demo-fundingResult.constructionLoan;
+    var holdingCash=holding-fundingResult.otherLoan;
+    var equityGap=(i.purchasePrice-fundingResult.landLoan)+constructionCash+holdingCash;
+    var total = preSale + selling, profit = arv - total, cashBeforeSale = equityGap + finance;
     var shortfall = Math.max(0, loan - (arv - selling)), cash = cashBeforeSale + shortfall;
     var coc = cash > 0 ? profit / cash * 100 : null;
     var share = i.hasPartner ? i.myProfitShare / 100 : 1;
+    var closing=i.purchaseClosingCosts===null?null:Math.min(holding,i.purchaseClosingCosts);
+    var closingSubtotal=fundingResult.landDownPayment+points;
+    var closingHoldingCash=closing===null?null:holding>0?holdingCash*(closing/holding):0;
+    var closingCash=closing===null?null:closingSubtotal+closingHoldingCash;
+    var laterHoldingCash=closing===null?null:holding>0?holdingCash*(1-closing/holding):0;
+    var laterCash=closing===null?null:constructionCash+laterHoldingCash+interest+shortfall;
     // Effective sale/sqft is used only for linked land/offer calculations.
     i.salePerSqft = i.buildableSqft > 0 ? arv / i.buildableSqft : 0;
     return {inputs:i, mode:quick ? 'quick' : 'full', construction:construction, demo:demo,
@@ -1862,13 +1925,17 @@
       useLoan:useLoan, ltcPct:ltc, ratePct:rate, pointsPct:pointsPct, sellingCostPct:sellingPct,
       points:points, interest:interest, financeCost:finance, costBeforeSelling:preSale,
       sellingCosts:selling, totalCost:total, profit:profit, margin:arv > 0 ? profit/arv*100 : null,
-      equityGap:base-loan, equityAndPoints:base-loan+points, remainingFinanceCash:interest,
+      equityGap:equityGap, equityAndPoints:equityGap+points, remainingFinanceCash:interest,
+      funding:fundingResult,landDownPayment:fundingResult.landDownPayment,landLoan:fundingResult.landLoan,
+      constructionLoan:fundingResult.constructionLoan,otherLoan:fundingResult.otherLoan,
+      purchaseClosingCosts:closing,landClosingSubtotal:closingSubtotal,cashForLandClosing:closingCash,
+      laterProjectCash:laterCash,
       cashBeforeSale:cashBeforeSale, cashShortfallAtSale:shortfall, totalProjectCash:cash, cashOnCash:coc, simpleAnnualReturn:!quick && coc !== null && i.timelineMonths > 0 ? coc*12/i.timelineMonths : null,
       myProfit:profit*share, partnerProfit:profit*(1-share), months:i.timelineMonths,
       breakEvenSale:sellingPct < 100 ? preSale/(1-sellingPct/100) : null};
   }
 
-  var API = { DEFAULTS: DEFAULTS, COMBINED_DEFAULTS:COMBINED_DEFAULTS, combined:combined, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, landPriceGuide: landPriceGuide, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
+  var API = { DEFAULTS: DEFAULTS, COMBINED_DEFAULTS:COMBINED_DEFAULTS, combined:combined, funding:funding, MAX_LAND: MAX_LAND, normalize: normalize, run: run, core: core, allInBudget: allInBudget, landPriceGuide: landPriceGuide, contracts: contracts, lender: lender, offer: offer, roundCents: roundCents,
               monthlyIrr: monthlyIrr, annualize: annualize, npv: npv,
               maxLandForMargin: maxLandForMargin, maxLandForIrr: maxLandForIrr,
               sensitivity: sensitivity, verdictFor: verdictFor, scoreDeal: scoreDeal };
@@ -2056,6 +2123,27 @@
   function cbField(id,label,suffix,extra){
     return '<div class="field"'+(extra||'')+'><label for="'+id+'">'+label+'</label><div class="inp '+(suffix?'has-suf':'has-pre')+'">'+(!suffix?'<span class="pre">$</span>':'')+'<input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" />'+(suffix?'<span class="suf">'+suffix+'</span>':'')+'</div></div>';
   }
+  function fundingControls(prefix, combined){
+    return '<div class="field"><label for="'+prefix+'FundingMode">Funding method</label><select id="'+prefix+'FundingMode"><option value="overall">Overall loan to cost</option><option value="split">Land + construction funding</option></select></div>'+
+      '<div id="'+prefix+'SplitFunding"><div class="two"><div class="field"><label for="'+prefix+'LandDown">Land down payment</label><div class="inp"><input type="text" inputmode="decimal" autocomplete="off" id="'+prefix+'LandDown" /></div></div><div class="field"><label for="'+prefix+'LandDownUnit">Down payment units</label><select id="'+prefix+'LandDownUnit"><option value="pct">% of land price</option><option value="dollars">Dollars</option></select></div></div>'+
+      '<div class="two">'+cbField(prefix+'ConstructionFundPct','Construction + demolition funded','%')+cbField(prefix+'OtherCostFundPct',combined?'Holding + closing funded':'Carrying costs funded','%')+'</div><p class="hint">The land price stays a full project expense. Your down payment is the cash portion; the rest is loan funding. These allocations use one acquisition and construction loan with the rate and points below.'+(combined?'':' Loan-to-cost and loan-to-value limits still cap the facility. If a cap binds, every requested advance is reduced proportionally and actual cash down rises. Purchase closing costs are paid in cash. Carry advances are spread over the build months.')+'</p></div>';
+  }
+  function fundingId(prefix,name){return prefix?prefix+name:name.charAt(0).toLowerCase()+name.slice(1);}
+  function readFundingForm(prefix){
+    if(mode!=='full'||state.fundingMode!=='split')return;
+    [['LandDown',state.landDownUnit==='dollars'?'landDownDollars':'landDownPct'],['ConstructionFundPct','constructionFundPct'],['OtherCostFundPct','otherCostFundPct']].forEach(function(pair){var el=$(fundingId(prefix,pair[0])),v=cleanNum(el.value);if(v!==null&&el.value!==prettyNum(state[pair[1]]))state[pair[1]]=v;});
+  }
+  function writeFundingForm(prefix){
+    $(fundingId(prefix,'FundingMode')).value=state.fundingMode;
+    $(fundingId(prefix,'LandDownUnit')).value=state.landDownUnit;
+    $(fundingId(prefix,'SplitFunding')).hidden=state.fundingMode!=='split';
+    [['LandDown',state.landDownUnit==='dollars'?'landDownDollars':'landDownPct'],['ConstructionFundPct','constructionFundPct'],['OtherCostFundPct','otherCostFundPct']].forEach(function(pair){if(document.activeElement!==$(fundingId(prefix,pair[0])))$(fundingId(prefix,pair[0])).value=prettyNum(state[pair[1]]);});
+  }
+  function bindFundingForm(prefix){
+    ['LandDown','ConstructionFundPct','OtherCostFundPct'].forEach(function(name){var el=$(fundingId(prefix,name));el.addEventListener('input',render);el.addEventListener('focus',function(){this.select();});el.addEventListener('blur',function(){state=readForm();writeForm();render();});});
+    $(fundingId(prefix,'FundingMode')).addEventListener('change',function(){var selected=this.value;state=readForm();if(selected==='split'&&!state.fundingConfigured){state.landDownUnit='pct';state.landDownPct=100-state.ltcPct;state.landDownDollars=state.purchasePrice*state.landDownPct/100;state.constructionFundPct=state.ltcPct;state.otherCostFundPct=state.ltcPct;state.fundingConfigured=true;}state.fundingMode=selected;writeForm();render();});
+    $(fundingId(prefix,'LandDownUnit')).addEventListener('change',function(){var selected=this.value;state=readForm();var amount=state.landDownUnit==='dollars'?state.landDownDollars:state.purchasePrice*state.landDownPct/100;state.landDownDollars=amount;state.landDownPct=state.purchasePrice>0?amount/state.purchasePrice*100:0;state.landDownUnit=selected;writeForm();render();});
+  }
   function buildCombinedView(){
     $('combinedView').innerHTML = '<div class="cols cb-cols"><div>'+
       '<section class="card"><h3>1 · What are you building?</h3><div class="seg" id="cbType"><button data-type="lot"><b>Empty Lot</b>Ground-up build</button><button data-type="teardown"><b>Tear-Down</b>Demo + rebuild</button></div>'+
@@ -2065,7 +2153,7 @@
       '<p class="note" id="cbTotals"></p><div class="warn" id="cbInputWarning"></div>'+
       '<div class="cb-full"><div class="two">'+cbField('cbHoldingCosts','Holding + purchase closing costs')+cbField('cbTimeline','Build + sale timeline','months')+'</div><p class="hint">Holding includes taxes, insurance, utilities and purchase closing costs. Clear the box to use 5% of land + construction; a typed amount stays fixed when the deal changes.</p></div></section>'+
       '<section class="card cb-quick"><h3>2 · What are we assuming?</h3><div id="cbAssumptions"></div><p class="hint">These are sample assumptions, not a lender quote. Full Underwrite lets you edit them. Your Full settings remain saved while Quick Look uses these assumptions.</p></section>'+
-      '<section class="card cb-full"><h3>2 · How are you funding it?</h3><label class="cb-check"><input type="checkbox" id="cbUseLoan" /> Use a construction loan</label><div id="cbLoanFields"><div class="three">'+cbField('cbLtc','Lender funds · LTC','%')+cbField('cbRate','Annual interest rate','%')+cbField('cbPoints','Origination points','%')+'</div><p class="hint">Loan = LTC × (land + construction + demolition + holding/closing). Interest uses the full loan balance for the entire timeline. This is a conservative estimate; actual draws and lender eligibility may differ. No loan-to-value cap is assumed.</p></div></section>'+
+      '<section class="card cb-full"><h3>2 · How are you funding it?</h3><label class="cb-check"><input type="checkbox" id="cbUseLoan" /> Use an acquisition + construction loan</label><div id="cbLoanFields">'+fundingControls('cb',true)+'<div class="three">'+cbField('cbLtc','Lender funds · overall LTC','%')+cbField('cbRate','Annual interest rate','%')+cbField('cbPoints','Origination points','%')+'</div><p class="hint" id="cbFundingHint"></p></div>'+cbField('cbPurchaseClosingCosts','Purchase closing costs already included above')+'<p class="hint">Allocate the purchase closing portion of your holding + closing budget here; it is not added again. Leave blank if unknown. Enter zero only if there are no purchase closing costs. Any funded portion is assumed advanced at closing.</p></section>'+
       '<section class="card cb-full"><h3>3 · What will it cost to sell?</h3>'+cbField('cbSellingCostPct','Selling costs · agent + seller closing','%')+'<p class="hint">Selling costs are charged once against the projected sale price.</p></section>'+
       '<section class="card"><h3>How is the profit split?</h3><label class="cb-check"><input type="checkbox" id="cbPartner" /> Partner on this deal</label><div id="cbProfitFields"><label for="cbProfitShare">My share of profit <output id="cbProfitShareValue">20%</output></label><input type="range" id="cbProfitShare" min="0" max="100" step="1" value="20" /><p class="hint">This divides projected profit or loss. It does not determine each person’s cash contribution. Cash and returns shown here are for the whole deal.</p></div></section>'+
       '<details class="card cb-info" id="cbInfo"><summary>How the numbers work</summary><p>Start with the land price, home size, combined construction quote and expected sale. The construction quote must already include the hard and soft costs, permits, contingency and applicable builder fees you expect to pay.</p><p>We add demolition when selected, holding and closing, financing, and selling. Profit equals sale price minus all of those costs, before income taxes.</p><p>Total project cash includes the equity gap, points and financing paid during the project, plus any shortfall at sale. It is a budget for the whole deal, not cash due at the acquisition closing. A reimbursement loan can require additional temporary cash.</p><p>Cash-on-cash = profit ÷ total project cash. In Full Underwrite, simple annual return = cash-on-cash × 12 ÷ months. It is not IRR and does not model the timing of individual cash contributions.</p></details></div>'+
@@ -2075,12 +2163,16 @@
       '<div class="kpi"><div class="k">Total project cash</div><div class="v" id="cbCash"></div><div class="s">whole deal, including financing cash</div></div>'+
       '<div class="kpi"><div class="k" id="cbReturnLabel">Cash-on-cash</div><div class="v" id="cbReturn"></div><div class="s" id="cbReturnDetail"></div></div></div></section>'+
       '<section class="card"><h3>Underwriting breakdown</h3><div id="cbBreakdown"></div></section>'+
+      '<section class="card"><h3>Land purchase and funding</h3><div id="cbFundingBreakdown"></div><p class="hint">Land down payment is only one part of the project cash. The remaining land price is repaid through the loan at sale. A separate land loan requires its own rate, payoff and refinance analysis.</p></section>'+
       '<section class="card"><h3>Cash needed for the whole deal</h3><div id="cbCashBreakdown"></div><p class="hint">Equity + points alone omits financing cash during the project. Selling costs are paid from sale proceeds; any shortage to repay the loan is shown separately. Confirm draw and reimbursement requirements with your lender.</p></section>'+
       '<section class="card" id="cbPartnerResults"><h3>Profit split</h3><div class="split"><div class="kpi"><div class="k" id="cbPartnerProfitLabel"></div><div class="v" id="cbPartnerProfit"></div></div><div class="kpi gold"><div class="k" id="cbMyProfitLabel"></div><div class="v" id="cbMyProfit"></div></div></div></section>'+
       '<section class="card solver"><div class="k" id="cbLandLabel"></div><div class="v" id="cbLandValue"></div><div class="land-scale"><label for="cbLandSlider">Lot budget · % of finished sale <output id="cbLandPctValue">20%</output></label><input type="range" id="cbLandSlider" min="0" max="50" step="0.5" value="20" /><div class="marks"><span>0%</span><span>20% guideline</span><span>50% max</span></div></div><p class="hint" id="cbLandDetail"></p><p class="hint">The target range is 15–20% of sale. Higher percentages are comparisons above that guideline. This changes the comparison only; it does not change the entered lot price or guarantee profit.</p></section>'+
       '<section class="card"><p id="cbSummary"></p><p class="hint">A projection, not a verified property valuation. Replace sample budgets with complete bids, sold comps and lender terms.</p></section></div></div>';
   }
   buildCombinedView();
+  $('itemizedFundingControls').innerHTML=fundingControls('detail',false);
+  // Public control IDs stay concise in the itemized form.
+  ['FundingMode','LandDown','LandDownUnit','ConstructionFundPct','OtherCostFundPct','SplitFunding'].forEach(function(name){var old='detail'+name,newId=name.charAt(0).toLowerCase()+name.slice(1);var label=document.querySelector('label[for="'+old+'"]');if(label)label.htmlFor=newId;$(old).id=newId;});
   function readCombinedForm(){
     function changed(id,key){var el=$(id),n=cleanNum(el.value);if(n!==null && el.value!==prettyNum(state[key]))state[key]=n;}
     Object.keys(CBFIELDS).forEach(function(id){if(mode==='full'||id==='cbPurchasePrice'||id==='cbSqft')changed(id,CBFIELDS[id]);});
@@ -2089,6 +2181,9 @@
     if(mode==='full'){
       state.holdingCosts=$('cbHoldingCosts').value.trim()===''?null:(cleanNum($('cbHoldingCosts').value)===null?state.holdingCosts:cleanNum($('cbHoldingCosts').value));
       state.useLoan=$('cbUseLoan').checked;
+      readFundingForm('cb');
+      var closingRaw=$('cbPurchaseClosingCosts').value;
+      if(closingRaw.trim()==='')state.purchaseClosingCosts=null;else if(cleanNum(closingRaw)!==null&&closingRaw!==prettyNum(state.purchaseClosingCosts))state.purchaseClosingCosts=cleanNum(closingRaw);
     }
     state.hasPartner=$('cbPartner').checked;
     state.myProfitShare=Number($('cbProfitShare').value);
@@ -2107,18 +2202,25 @@
     if(document.activeElement!==$('cbBuildCost'))$('cbBuildCost').value=prettyNum(state[state.buildUnit==='total'?'constructionTotal':'constructionCostPerSqft']);
     if(document.activeElement!==$('cbSalePrice'))$('cbSalePrice').value=prettyNum(state[state.saleUnit==='total'?'saleTotal':'salePerSqft']);
     if(document.activeElement!==$('cbHoldingCosts'))$('cbHoldingCosts').value=state.holdingCosts===null?'':prettyNum(state.holdingCosts);
+    writeFundingForm('cb');
+    if(document.activeElement!==$('cbPurchaseClosingCosts'))$('cbPurchaseClosingCosts').value=state.purchaseClosingCosts===null?'':prettyNum(state.purchaseClosingCosts);
     $('cbUseLoan').checked=state.useLoan; $('cbPartner').checked=state.hasPartner;
     $('cbProfitShare').value=state.myProfitShare;
     $('cbDemoCost').disabled=mode==='quick';
     if(mode==='quick')$('cbDemoCost').value='60,000';
     [['cbBuildUnit','buildUnit'],['cbSaleUnit','saleUnit'],['cbType','dealType']].forEach(function(pair){[].forEach.call($(pair[0]).children,function(b){b.classList.toggle('on',(b.dataset.unit||b.dataset.type)===state[pair[1]]);});});
   }
+  function fundingValue(id,value){return '<span id="'+id+'">'+(value===null?'—':fmtM(value))+'</span>';}
   function combinedSummary(r,name){
     return [(name||'Deal')+' — MainMath · Combined construction · '+(r.mode==='quick'?'Quick Look':'Full Underwrite'),
+      'Funding: '+(r.useLoan?(r.mode==='full'&&r.inputs.fundingMode==='split'?'land + construction allocations':'overall LTC'):'all cash')+'; one acquisition + construction facility',
       'Projected sale '+fmtM(r.arv)+'; construction (hard + soft) '+fmtM(r.construction),
       'Cost before selling '+fmtM(r.costBeforeSelling)+'; selling '+fmtM(r.sellingCosts)+'; total cost '+fmtM(r.totalCost),
       'Projected profit before income taxes '+fmtM(r.profit)+' ('+pct(r.margin,2)+' margin)',
       'Total project cash '+fmtM(r.totalProjectCash)+'; equity + points '+fmtM(r.equityAndPoints)+'; remaining financing cash '+fmtM(r.remainingFinanceCash)+(r.cashShortfallAtSale>0?'; shortfall at sale '+fmtM(r.cashShortfallAtSale):''),
+      'Land purchase '+fmtM(r.inputs.purchasePrice)+' = cash down '+fmtM(r.landDownPayment)+' + land loan '+fmtM(r.landLoan),
+      'Loan allocation: construction + demolition '+fmtM(r.constructionLoan)+'; holding + closing '+fmtM(r.otherLoan),
+      r.cashForLandClosing===null?'Land down + points subtotal '+fmtM(r.landClosingSubtotal)+'; purchase closing costs not allocated, so closing cash is unknown.':'Cash for land acquisition closing '+fmtM(r.cashForLandClosing)+'; later project cash '+fmtM(r.laterProjectCash),
       'Cash-on-cash '+pct(r.cashOnCash,2)+(r.mode==='full'?'; simple annual return '+pct(r.simpleAnnualReturn,2)+' over '+r.months+' months (not IRR)':''),
       r.inputs.hasPartner?'My '+tpct(r.inputs.myProfitShare)+' share of profit/loss '+fmtM(r.myProfit)+'; partner '+fmtM(r.partnerProfit):'No partner split.',
       'Selected lot budget: '+tpct(r.inputs.landBudgetPct)+' of sale = '+fmtM(r.arv*r.inputs.landBudgetPct/100)+'; 15–20% range '+fmtM(r.arv*.15)+'–'+fmtM(r.arv*.20)].join('\n');
@@ -2138,6 +2240,8 @@
     $('cbTotals').textContent='Construction budget '+fmtM(r.construction)+' · Projected sale '+fmtM(r.arv);
     $('cbBuildCost').closest('.field').querySelector('label').textContent='Construction · hard + soft '+(input.buildUnit==='total'?'(total)':'(per sqft)');
     $('cbSalePrice').closest('.field').querySelector('label').textContent='Projected sale '+(input.saleUnit==='total'?'(total)':'(per sqft)');
+    $('cbFundingHint').textContent=(input.fundingMode==='split'?'Loan = land balance + funded construction/demolition + funded holding/closing.':'Loan = LTC × (land + construction + demolition + holding/closing).')+' One facility at the rate and points shown. Interest uses the full loan balance for the entire timeline; actual draws may lower interest. No loan-to-value cap is assumed.';
+    $('cbPurchaseClosingCosts').placeholder='Unknown — enter included amount';
     $('cbHoldingCosts').placeholder=prettyNum((input.purchasePrice+r.construction)*.05)+' (auto)';
     var invalid=[];
     if(input.buildableSqft<=0)invalid.push('Enter a home size greater than zero. Unit conversion requires a valid area.');
@@ -2145,6 +2249,13 @@
     $('cbInputWarning').textContent=invalid.join(' '); $('cbInputWarning').style.display=invalid.length?'block':'none';
     $('cbAssumptions').innerHTML=row('Holding + closing',fmtM(r.holdingCosts),'','5% of land + construction; demolition excluded')+row('Selling costs','6% of sale')+row('Loan','85% of eligible cost')+row('Financing allowance','10% of loan','','Includes 2% points + 8% other financing; no extra points added');
     $('cbBreakdown').innerHTML=row('Projected sale (ARV)',fmtM(r.arv))+row('Land acquisition','−'+fmtM(input.purchasePrice))+row('Construction (hard + soft)','−'+fmtM(r.construction))+(r.demo?row('Demolition','−'+fmtM(r.demo)):'')+row('Holding + purchase closing','−'+fmtM(r.holdingCosts))+(full?row('Loan points','−'+fmtM(r.points))+row('Loan interest','−'+fmtM(r.interest),'',r.useLoan?fmtM(r.loan)+' loan · full balance for '+r.months+' months':'All cash; no financing costs'):row('Financing allowance','−'+fmtM(r.financeCost),'',fmtM(r.loan)+' loan · '+pct(r.loanToArv)+' of sale; includes points'))+row('Cost before selling',fmtM(r.costBeforeSelling))+row('Selling costs','−'+fmtM(r.sellingCosts),'',tpct(r.sellingCostPct)+' of sale')+row('Total cost including selling',fmtM(r.totalCost))+row('Projected net profit',fmtM(r.profit),r.profit>=0?'pos':'neg','Before income taxes')+row('Break-even sale',fmtM(r.breakEvenSale),'','Covers all entered costs at the selected selling percentage');
+    $('cbFundingBreakdown').innerHTML=row('Full land purchase price',fmtM(input.purchasePrice))+
+      row('Cash down on land',fundingValue('cbLandDownPayment',r.landDownPayment),'',r.mode==='quick'?'Estimated from fixed 85% LTC; use Full Underwrite to enter your down payment':'Cash portion of the full land purchase price')+
+      row('Loan funding for land',fundingValue('cbLandLoan',r.landLoan))+row('Loan funding for construction + demolition',fmtM(r.constructionLoan))+
+      row('Loan funding for holding + closing',fmtM(r.otherLoan))+row('Total loan',fmtM(r.loan))+
+      (r.cashForLandClosing===null?row('Land down + points subtotal',fmtM(r.landClosingSubtotal))+row('Cash for land acquisition closing',fundingValue('cbCashForLandClosing',null),'','Enter included purchase closing costs in Full Underwrite to calculate this amount.'):
+        row('Included purchase closing costs',fmtM(r.purchaseClosingCosts),'','Already part of holding + closing; not added again')+row('Cash for land acquisition closing',fundingValue('cbCashForLandClosing',r.cashForLandClosing),'','Land cash down + points + unfunded purchase closing costs'))+
+      row('Later project cash',fundingValue('cbLaterProjectCash',r.laterProjectCash),'',r.laterProjectCash===null?'Available after purchase closing costs are allocated':'Total project cash less acquisition closing cash, including any shortfall at sale');
     $('cbCashBreakdown').innerHTML=row('Project cost before financing',fmtM(r.baseCost))+row('Loan funding','−'+fmtM(r.loan))+row('Equity gap',fmtM(r.equityGap))+row('Points','+'+fmtM(r.points))+row('Equity + points',fmtM(r.equityAndPoints),'','Does not include the remaining financing cash')+row(full?'Interest during project':'Remaining financing allowance','+'+fmtM(r.remainingFinanceCash))+row('Cash before sale',fmtM(r.cashBeforeSale))+(r.cashShortfallAtSale>0?row('Additional cash to repay loan at sale','+'+fmtM(r.cashShortfallAtSale),'neg'):'')+row('Total project cash',fmtM(r.totalProjectCash));
     $('cbPartnerResults').hidden=!input.hasPartner;
     $('cbProfitShareValue').textContent=tpct(input.myProfitShare);
@@ -2168,11 +2279,12 @@
     renderLoi(); paintPressed();
     try{localStorage.setItem('dmp_last_v1',JSON.stringify(E.normalize(state)));}catch(e){}
   }
-  Object.keys(CBFIELDS).concat(['cbBuildCost','cbSalePrice','cbHoldingCosts']).forEach(function(id){
+  Object.keys(CBFIELDS).concat(['cbBuildCost','cbSalePrice','cbHoldingCosts','cbPurchaseClosingCosts']).forEach(function(id){
     $(id).addEventListener('input',render);
     $(id).addEventListener('blur',function(){state=readCombinedForm();writeForm();render();});
     $(id).addEventListener('focus',function(){this.select();});
   });
+  bindFundingForm('cb');bindFundingForm('');
   ['cbUseLoan','cbPartner','cbProfitShare'].forEach(function(id){$(id).addEventListener('input',function(){readCombinedForm();syncVisibility();render();});});
   $('btnHow').addEventListener('click',function(){if(state.costModel==='combined'&&mode!=='budget'){setTab('spec');$('cbInfo').open=true;$('cbInfo').scrollIntoView({behavior:'smooth',block:'start'});$('cbInfo').querySelector('summary').focus();}else{document.querySelector('.how').scrollIntoView({behavior:'smooth',block:'start'});}});
   $('cbLandSlider').addEventListener('input',function(){state.landBudgetPct=Number(this.value);render();});
@@ -2189,6 +2301,7 @@
       var cleaned = cleanNum(el.value);
       if (cleaned !== null && el.value !== prettyNum(state[f])) state[f] = cleaned;
     });
+    readFundingForm('');
     state.useLoan = $('swLoan').classList.contains('on');
     state.hasPartner = $('swPartner').classList.contains('on');
     state.interestMethod = $('swMethod').classList.contains('on') ? 'draw' : 'flat';
@@ -2206,6 +2319,7 @@
     $('swMethod').classList.toggle('on', state.interestMethod !== 'flat');
     $('dealName').value = state._name || '';
     writeCombinedForm();
+    writeFundingForm('');
     syncVisibility();
   }
 
@@ -2220,6 +2334,7 @@
     [].forEach.call(document.querySelectorAll('.cb-quick'), function(e){ e.hidden = full; });
     if ($('cbDemoField')) $('cbDemoField').hidden = state.dealType !== 'teardown';
     if ($('cbLoanFields')) $('cbLoanFields').hidden = !state.useLoan;
+    $('cbLtc').closest('.field').hidden=state.fundingMode==='split';
     if ($('cbProfitFields')) $('cbProfitFields').hidden = !state.hasPartner;
     $('dealInputHint').textContent = budget ? 'Enter your complete project budget. Selling costs stay separate; no other costs are added.' : 'Type the numbers you know. We fill in the rest with sample assumptions, and you can change any of them.';
     [].forEach.call(document.querySelectorAll('.advA'), function(e){ e.classList.toggle('show', full); });   // extra boxes live inside each colored block
@@ -2412,6 +2527,8 @@
     bd += row('Projected profit before income taxes', fmtM(r.profit), r.profit >= 0 ? 'pos' : 'neg', '');
     bd = bd.replace('class="row"><span class="l">Projected profit', 'class="row total"><span class="l">Projected profit');
     $('breakdown').innerHTML = bd;
+    var f=r.funding;
+    $('fundingBreakdown').innerHTML=row('Full land purchase price',fmtM(calcInput.purchasePrice))+row('Cash down on land',fmtM(f.landDownPayment))+row('Loan funding for land',fmtM(f.landLoan))+row('Loan funding for construction + demolition',fmtM(f.constructionLoan))+row('Loan funding for carry',fmtM(f.otherLoan))+row('Total loan',fmtM(r.loan))+(f.fundingShortfall>0&&calcInput.fundingMode==='split'?row('Funding reduced by loan limits',fmtM(f.fundingShortfall),'neg','Requested '+fmtM(f.requestedLoan)+'; actual land down is '+fmtM(f.landDownPayment)+' versus requested '+fmtM(f.requestedLandDownPayment)):'')+row('Closing month cash',fundingValue('closingMonthCash',r.closingMonthCash),'','Land cash down + unfunded demolition + purchase closing + points/fees + first month carry')+row('Estimated peak project cash',fmtM(r.peakEquity),'','For the whole project, including any shortfall at sale; not just the down payment');
     // one picture: each dollar of the sale price, by where it goes
     var segs = [['Land', calcInput.purchasePrice + L.buyClosing + L.demo, '#F2B632'], ['Build', L.buildTotal, '#7DD3FC'],
                 ['Loan and holding', L.points + L.fee + L.interestTotal + L.carryTotal, '#34D399'], ['Selling', L.sellCosts, '#C4B5FD'],
@@ -2506,7 +2623,7 @@
     monthlyCarry: 'Property taxes, builder’s risk insurance and utilities per month while you own it, from the month you close until the sale closes. Don’t include loan interest. It’s calculated separately.',
     sellingCostPct: 'Agent commissions, seller closing costs and buyer concessions, as a % of the sale price.',
     demoCost: 'Cost to tear down and haul away the existing house, including abatement and utility disconnects.',
-    ltcPct: 'The % of your cost the lender will fund. Cost = land + demo + hard + soft + contingency + permits. Your loan is the smaller of this and max loan to ARV.',
+    ltcPct: 'Overall funding uses this %. Land + construction funding uses this as a maximum loan limit. Cost = land + demo + hard + soft + contingency + permits; split funding also includes modeled carrying costs in the basis. Your loan is the smaller of this and max loan to ARV.',
     maxLtvPct: 'The lender’s cap as a % of ARV (after-repair value, meaning the finished sale price). If this is lower than loan to cost, it sets your loan size.',
     ratePct: 'Annual interest rate on the loan.',
     pointsPct: 'Upfront lender charge as a % of the loan amount. 2 points = 2% of the loan.',
@@ -2774,7 +2891,10 @@
       'Selling costs ' + fmtM(r.lines.sellCosts) + ' \u00b7 Total cost including selling ' + fmtM(r.totalCost),
       landGuideSummary(d.input),
       (p ? 'My projected profit before income taxes ' : 'Projected profit before income taxes ') + fmtM(profit) + ' (' + pct(p ? (r.myCash > 0 ? r.myProfit / r.myCash * 100 : null) : r.margin) + (p ? ' on my cash' : ' margin') + ')',
-      'Cash ' + fmtM(cash) + ' \u00b7 Return ' + (ret === null ? '\u2014'
+      'Funding: '+(r.inputs.useLoan?(r.inputs.fundingMode==='split'?'land + construction allocations':'overall LTC'):'all cash')+'; one acquisition + construction facility',
+      'Actual land cash down '+fmtM(r.landDownPayment)+'; land loan '+fmtM(r.landLoan)+'; construction + demolition loan '+fmtM(r.constructionLoan)+'; carry funding '+fmtM(r.otherLoan),
+      'Whole-project closing month cash '+fmtM(r.closingMonthCash)+' (includes demolition, closing costs, points/fees and first month carry)',
+      (p ? 'Your estimated peak cash ' : 'Estimated peak project cash ') + fmtM(cash) + ' \u00b7 Return ' + (ret === null ? '\u2014'
         : Math.abs(ret) > 999 ? (ret > 0 ? '>999%' : '<-99%') : pct(ret, 0)) + ' annualized; even monthly spending and loan draws',
       'Profit scope: after entered costs; before income taxes.',
       'Score ' + r.score.points + '/100 (' + r.score.grade + ') \u00b7 ' + r.months + ' months'
@@ -3388,6 +3508,7 @@
     var needsBreakdown = (mode === 'budget' || state.costModel === 'combined') && (t === 'contract' || t === 'lender');
     $('budgetToolMessage').textContent = state.costModel === 'combined' && mode !== 'budget' ? 'Your combined construction quote includes hard and soft costs together. GC pricing needs the underlying job cost and fee separated so the fee is not added twice. The standalone lender tool uses an itemized cost basis; use the loan settings in Combined construction → Full Underwrite for this deal, or enter a separate breakdown here. Your combined quote and settings remain saved.' : 'Your all-in budget includes land, construction, financing and other costs together. Enter those costs separately before calculating GC agreements or lender terms. Your budget remains saved.';
     $('budgetToolNotice').hidden = !needsBreakdown;
+    $('lenderFundingNotice').hidden=state.fundingMode!=='split';
     Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = needsBreakdown || k !== t; });
     if (t === 'contract' && !needsBreakdown) renderContract(); // refresh the project name after editing or saving in Spec Build
     [].forEach.call($('segTab').children, function(c){ c.classList.toggle('on', c.dataset.tab === t); });
